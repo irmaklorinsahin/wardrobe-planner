@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Database status{% endblock %}
+{% block content %}
+<h1 class="h3">Database status</h1>
+<div class="alert alert-success">
+  Connected to <strong>{{ status.db }}</strong> · server time {{ status.server_time }}<br>
+  <small class="text-muted">{{ status.version }}</small>
+</div>
+
+<h2 class="h5 mt-4">Tables ({{ counts|length }} of 10)</h2>
+{% if counts %}
+<table class="table table-sm table-striped bg-white w-auto">
+  <thead><tr><th>Table</th><th class="text-end">Rows</th></tr></thead>
+  <tbody>
+  {% for t in counts %}
+    <tr><td>{{ t.name }}</td><td class="text-end">{{ t.rows }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No tables yet. Run <code>python -m scripts.init_db</code>.</p>
+{% endif %}
+{% endblock %}
