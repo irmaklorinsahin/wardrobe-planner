@@ -18,61 +18,19 @@
    Outfit 6 has a historical wear before archival.
    Each event uses a different date.
 */
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM outfits o
-        WHERE o.is_saved AND NOT o.is_archived
-          AND (SELECT COUNT(*) FROM outfit_items oi
-               WHERE oi.outfit_id = o.outfit_id) >= 2
-          AND NOT EXISTS (
-              SELECT 1 FROM outfit_items oi
-              JOIN clothing_items ci USING (item_id)
-              WHERE oi.outfit_id = o.outfit_id
-                AND (NOT ci.is_active OR ci.user_id <> o.user_id
-                     OR ci.purchase_date > app_today() - 36)
-          )
-          AND (o.occasion_id IS NULL OR EXISTS (
-              SELECT 1 FROM occasions oc WHERE oc.occasion_id = o.occasion_id
-                AND oc.is_active AND (oc.user_id IS NULL OR oc.user_id = o.user_id)
-          ))
-    ) THEN
-        RAISE EXCEPTION 'Wear seed needs a saved outfit with at least two eligible garments.';
-    END IF;
-END $$;
 
-WITH eligible AS (
-    SELECT o.outfit_id, o.occasion_id,
-           ROW_NUMBER() OVER (ORDER BY o.outfit_id) AS position,
-           COUNT(*) OVER () AS total
-    FROM outfits o
-    WHERE o.is_saved AND NOT o.is_archived
-      AND (SELECT COUNT(*) FROM outfit_items oi
-           WHERE oi.outfit_id = o.outfit_id) >= 2
-      AND NOT EXISTS (
-          SELECT 1 FROM outfit_items oi
-          JOIN clothing_items ci USING (item_id)
-          WHERE oi.outfit_id = o.outfit_id
-            AND (NOT ci.is_active OR ci.user_id <> o.user_id
-                 OR ci.purchase_date > app_today() - 36)
-      )
-      AND (o.occasion_id IS NULL OR EXISTS (
-          SELECT 1 FROM occasions oc WHERE oc.occasion_id = o.occasion_id
-            AND oc.is_active AND (oc.user_id IS NULL OR oc.user_id = o.user_id)
-      ))
-)
 INSERT INTO wear_logs (outfit_id, occasion_id, worn_date, notes)
-SELECT e.outfit_id, e.occasion_id, app_today() - (13 - n) * 3,
-       'Sample outfit wear ' || n
-FROM generate_series(1, 12) AS s(n)
-JOIN eligible e ON e.position = 1 + ((n - 1) % e.total)
-ORDER BY n
-RETURNING wear_id, outfit_id, worn_date;
-
-/* Historical wear before outfit 6 was archived */
-INSERT INTO wear_logs (outfit_id, occasion_id, worn_date, notes)
-SELECT outfit_id, occasion_id, app_today() - 1,
-       'Worn before the outfit was archived'
-FROM outfits
-WHERE outfit_id = 6
-RETURNING wear_id, outfit_id, worn_date;
+VALUES
+    (1, 1, app_today() - 36, 'Sample outfit wear 1'),
+    (2, 9, app_today() - 33, 'Sample outfit wear 2'),
+    (3, 2, app_today() - 30, 'Sample outfit wear 3'),
+    (4, 3, app_today() - 27, 'Sample outfit wear 4'),
+    (1, 1, app_today() - 24, 'Sample outfit wear 5'),
+    (2, 9, app_today() - 21, 'Sample outfit wear 6'),
+    (3, 2, app_today() - 18, 'Sample outfit wear 7'),
+    (4, 3, app_today() - 15, 'Sample outfit wear 8'),
+    (1, 1, app_today() - 12, 'Sample outfit wear 9'),
+    (2, 9, app_today() - 9, 'Sample outfit wear 10'),
+    (3, 2, app_today() - 6, 'Sample outfit wear 11'),
+    (4, 3, app_today() - 3, 'Sample outfit wear 12'),
+    (6, 6, app_today() - 1, 'Worn before the outfit was archived');
