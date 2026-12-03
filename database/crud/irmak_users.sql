@@ -12,14 +12,14 @@ INSERT INTO user_profiles (user_id)
 SELECT user_id FROM users WHERE username = 'lorin'
 RETURNING user_id, bio, preferred_style;
 
--- 2. READ: account with its profile (FR-03)
+-- 2. READ: account with its profile (FR-02 own account, FR-03 admin list)
 SELECT u.user_id, u.username, u.email, u.role,
        p.bio, p.preferred_style, p.top_size, p.shoe_size
   FROM users u
   JOIN user_profiles p ON p.user_id = u.user_id
  WHERE LOWER(u.username) = LOWER('LORIN');
 
--- 3. UPDATE: the user fills in the profile (FR-03)
+-- 3. UPDATE: the user fills in the profile (FR-02)
 UPDATE user_profiles
    SET bio = 'Likes minimal outfits',
        preferred_style = 'Minimal',
@@ -29,7 +29,7 @@ UPDATE user_profiles
  WHERE user_id = (SELECT user_id FROM users WHERE username = 'lorin')
 RETURNING *;
 
--- 4. DELETE: the profile is removed by ON DELETE CASCADE (FR-03)
+-- 4. DELETE: the profile is removed by ON DELETE CASCADE (FR-02 own account, FR-03 admin)
 DELETE FROM users
  WHERE username = 'lorin'
 RETURNING user_id, username;
