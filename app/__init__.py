@@ -11,7 +11,9 @@ def create_app(config_class=Config):
     from . import db
     db.init_app(app)
 
-    from .routes import bp
-    app.register_blueprint(bp)
+    # One blueprint per member; each member only edits their own module.
+    from . import auth, items, occasions, outfits, plans, routes
+    for module in (routes, auth, items, occasions, outfits, plans):
+        app.register_blueprint(module.bp)
 
     return app

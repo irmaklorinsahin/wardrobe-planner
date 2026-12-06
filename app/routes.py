@@ -2,6 +2,7 @@
 from flask import Blueprint, render_template
 from psycopg2 import sql
 
+from .auth import admin_required
 from .db import query
 
 bp = Blueprint("main", __name__)
@@ -28,8 +29,9 @@ def index():
 
 
 @bp.route("/users")
+@admin_required
 def users():
-    """FR-03 preview: every account with its profile (users LEFT JOIN user_profiles)."""
+    """FR-03: every account with its profile (users LEFT JOIN user_profiles). Admin only."""
     rows = query("""
         SELECT u.user_id, u.username, u.email, u.role,
                (u.created_at AT TIME ZONE 'Europe/Istanbul')::date AS registered_on,

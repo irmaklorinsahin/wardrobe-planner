@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ error.code }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ error.code }} · {{ error.name }}</h1>
+{% if error.code == 401 %}
+  <p>Please <a href="{{ url_for('auth.login') }}">log in</a> to see this page.</p>
+{% elif error.code == 403 %}
+  <p>You do not have permission to see this page.</p>
+{% else %}
+  <p>{{ error.description }}</p>
+{% endif %}
+<a class="btn btn-outline-dark" href="{{ url_for('main.index') }}">Back to the start page</a>
+{% endblock %}
