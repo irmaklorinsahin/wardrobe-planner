@@ -6,6 +6,7 @@
     <h1 class="h3 mb-3">Log in</h1>
     <form method="post" class="card card-body" novalidate>
       {{ csrf_field() }}
+      <input type="hidden" name="timezone" id="timezone">
       <div class="mb-3">
         <label class="form-label" for="identifier">Username or e-mail</label>
         <input class="form-control {{ 'is-invalid' if error }}" id="identifier" name="identifier"
@@ -22,4 +23,7 @@
     <p class="mt-3">No account yet? <a href="{{ url_for('auth.register') }}">Register</a></p>
   </div>
 </div>
+<script>  /* the browser's time zone, e.g. Europe/Istanbul or Asia/Tokyo */
+  document.getElementById("timezone").value = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+</script>
 {% endblock %}

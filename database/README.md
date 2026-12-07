@@ -21,7 +21,7 @@ Use exactly these names:
 | # | Table | Owner | References |
 |---|---|---|---|
 | 00 | `app_today()` function | Irmak | – |
-| 01 | users (+ trigger T1) | Irmak | – |
+| 01 | users (+ trigger T1, `user_today()` function) | Irmak | – |
 | 02 | user_profiles | Irmak | users |
 | 03 | categories | Can | – |
 | 04 | occasions | Dilem | users |
