@@ -5,7 +5,9 @@ Every other blueprint imports the two checks from here:
     @login_required    not logged in            -> 401
     @admin_required    logged in, not an admin  -> 403 (not logged in -> 401)
 
-g.user is the logged-in account (user_id, username, email, role) or None.
+g.user is the logged-in account (user_id, username, email, role, timezone) or None.
+"Today" for that user is user_today(user_id) in SQL: the login and register forms
+send the browser's time zone, and it is saved in users.timezone when it changed.
 Every POST form must contain {{ csrf_field() }}: a POST without the right token
 is rejected with 400, and GET requests never change data (Milestone 2, section 8).
 """
@@ -19,7 +21,7 @@ from markupsafe import Markup
 from psycopg2 import errors
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .db import query, transaction
+from .db import execute, query, transaction
 
 bp = Blueprint("auth", __name__)
 
@@ -31,8 +33,8 @@ def load_logged_in_user():
     g.user = None
     user_id = session.get("user_id")
     if user_id is not None:
-        g.user = query("SELECT user_id, username, email, role FROM users WHERE user_id = %s",
-                       (user_id,), one=True)
+        g.user = query("SELECT user_id, username, email, role, timezone FROM users"
+                       " WHERE user_id = %s", (user_id,), one=True)
         if g.user is None:              # the account was deleted in the meantime
             session.clear()
 
@@ -90,6 +92,21 @@ def error_page(error):
     return render_template("error.html", error=error), error.code
 
 
+# --- Time zone sent by the browser ------------------------------------------
+
+# Saves the browser's time zone (e.g. 'Asia/Tokyo') only if PostgreSQL knows the
+# name and it differs from the stored one; anything else leaves the row unchanged.
+SAVE_TIMEZONE = """
+    UPDATE users SET timezone = %(tz)s
+     WHERE user_id = %(user_id)s
+       AND timezone <> %(tz)s
+       AND EXISTS (SELECT 1 FROM pg_timezone_names WHERE name = %(tz)s)"""
+
+
+def browser_timezone():
+    return request.form.get("timezone", "").strip()[:64]
+
+
 # --- Register, login, logout -------------------------------------------------
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -120,6 +137,7 @@ def register():
                                 (username, email, generate_password_hash(password)))
                     user_id = cur.fetchone()["user_id"]
                     cur.execute("INSERT INTO user_profiles (user_id) VALUES (%s)", (user_id,))
+                    cur.execute(SAVE_TIMEZONE, {"tz": browser_timezone(), "user_id": user_id})
             except errors.UniqueViolation as e:
                 if e.diag.constraint_name == "uq_users_username_lower":
                     problems["username"] = "This username is already taken."
@@ -146,6 +164,7 @@ def login():
                          WHERE LOWER(username) = LOWER(%(id)s) OR LOWER(email) = LOWER(%(id)s)""",
                      {"id": identifier}, one=True)
         if user and check_password_hash(user["password_hash"], request.form.get("password", "")):
+            execute(SAVE_TIMEZONE, {"tz": browser_timezone(), "user_id": user["user_id"]})
             session.clear()                     # new session after login
             session["user_id"] = user["user_id"]
             flash(f"Logged in as {user['username']}.", "success")
