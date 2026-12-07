@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add Garment' if mode == 'add' else 'Edit Garment' }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h3 mb-0">{{ 'Add garment' if mode == 'add' else 'Edit garment' }}</h1>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('items.index') }}">Back to wardrobe</a>
+    </div>
+
+    <form method="post" class="card card-body" novalidate>
+      {{ csrf_field() }}
+
+      <div class="mb-3">
+        <label class="form-label" for="name">Name</label>
+        <input class="form-control {{ 'is-invalid' if problems.name }}" id="name" name="name"
+               maxlength="100" value="{{ form.name }}" required>
+        {% if problems.name %}<div class="invalid-feedback">{{ problems.name }}</div>{% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="category_id">Category</label>
+        <select class="form-select {{ 'is-invalid' if problems.category_id }}" id="category_id" name="category_id" required>
+          <option value="">Select category...</option>
+          {% for c in categories %}
+            <option value="{{ c.category_id }}" {{ 'selected' if form.category_id == (c.category_id|string) }}>
+              {{ c.name }} ({{ c.slot }})
+            </option>
+          {% endfor %}
+        </select>
+        {% if problems.category_id %}<div class="invalid-feedback">{{ problems.category_id }}</div>{% endif %}
+      </div>
+
+      <div class="row">
+        <div class="col-sm-6 mb-3">
+          <label class="form-label" for="color">Color</label>
+          <select class="form-select {{ 'is-invalid' if problems.color }}" id="color" name="color" required>
+            {% for col in colors %}
+              <option value="{{ col }}" {{ 'selected' if form.color == col }}>{{ col }}</option>
+            {% endfor %}
+          </select>
+          {% if problems.color %}<div class="invalid-feedback">{{ problems.color }}</div>{% endif %}
+        </div>
+
+        <div class="col-sm-6 mb-3">
+          <label class="form-label" for="season">Season</label>
+          <select class="form-select {{ 'is-invalid' if problems.season }}" id="season" name="season" required>
+            {% for s in seasons %}
+              <option value="{{ s }}" {{ 'selected' if form.season == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          {% if problems.season %}<div class="invalid-feedback">{{ problems.season }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="brand">Brand <span class="text-muted">(optional)</span></label>
+        <input class="form-control {{ 'is-invalid' if problems.brand }}" id="brand" name="brand"
+               maxlength="50" placeholder="Leave blank if unbranded" value="{{ form.brand }}">
+        {% if problems.brand %}<div class="invalid-feedback">{{ problems.brand }}</div>{% endif %}
+      </div>
+
+      <div class="row">
+        <div class="col-sm-6 mb-3">
+          <label class="form-label" for="purchase_price">Purchase price (TRY) <span class="text-muted">(optional)</span></label>
+          <input class="form-control {{ 'is-invalid' if problems.purchase_price }}" id="purchase_price"
+                 name="purchase_price" type="number" step="0.01" min="0" value="{{ form.purchase_price }}">
+          {% if problems.purchase_price %}<div class="invalid-feedback">{{ problems.purchase_price }}</div>{% endif %}
+        </div>
+
+        <div class="col-sm-6 mb-3">
+          <label class="form-label" for="purchase_date">Purchase date <span class="text-muted">(optional)</span></label>
+          <input class="form-control {{ 'is-invalid' if problems.purchase_date }}" id="purchase_date"
+                 name="purchase_date" type="date" max="{{ today }}" value="{{ form.purchase_date }}">
+          {% if problems.purchase_date %}<div class="invalid-feedback">{{ problems.purchase_date }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-dark" type="submit">{{ 'Add garment' if mode == 'add' else 'Save changes' }}</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('items.index') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
