@@ -23,7 +23,7 @@
       </div>
       <div class="navbar-nav align-items-center">
         {% if g.user %}
-          <span class="navbar-text me-2">{{ g.user.username }}{% if g.user.role == 'admin' %} (admin){% endif %}</span>
+          <a class="nav-link me-2" href="{{ url_for('profile.index') }}">{{ g.user.username }}{% if g.user.role == 'admin' %} (admin){% endif %}</a>
           <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
             {{ csrf_field() }}
             <button class="btn btn-sm btn-outline-light">Log out</button>
