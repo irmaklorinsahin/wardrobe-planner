@@ -11,7 +11,57 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from .auth import admin_required, login_required  # noqa: F401
 from .db import execute, query, transaction  # noqa: F401
 
+import calendar
+from datetime import date
+
+from psycopg2 import errors
+
 bp = Blueprint("plans", __name__, url_prefix="/plans")
+
+CALENDAR_SQL = """
+    SELECT
+        p.plan_id,
+        p.outfit_id,
+        o.title,
+        p.planned_date,
+        p.notes,
+        CASE
+            WHEN w.wear_id IS NOT NULL THEN 'Worn'
+            WHEN p.planned_date < %s THEN 'Not worn'
+            ELSE 'Planned'
+        END AS status
+    FROM wardrobe_plans AS p
+    JOIN outfits AS o
+        ON p.outfit_id = o.outfit_id
+    LEFT JOIN wear_logs AS w
+        ON p.outfit_id = w.outfit_id
+        AND p.planned_date = w.worn_date
+    WHERE o.user_id = %s
+        AND p.planned_date BETWEEN %s AND %s
+    ORDER BY p.planned_date, o.title
+"""
+
+SAVED_OUTFITS_SQL = """
+    SELECT outfit_id, title
+    FROM outfits
+    WHERE user_id = %s
+        AND is_saved = TRUE
+        AND is_archived = FALSE
+    ORDER BY title
+"""
+
+INSERT_PLAN_SQL = """
+    INSERT INTO wardrobe_plans
+        (outfit_id, planned_date, notes)
+    VALUES (%s, %s, %s)
+"""
+def _user_today():
+    row = query(
+        "SELECT user_today(%s) AS today",
+        (g.user["user_id"],),
+        one=True
+    )
+    return row["today"]
 
 
 def create_usage_logs_for_wear(cur, wear_id):
@@ -32,6 +82,144 @@ def create_usage_logs_for_wear(cur, wear_id):
 @bp.route("/")
 @login_required
 def index():
-    # TODO (Zeynep): replace this placeholder with your first page.
-    # Keep the function name index(): the menu in base.html links to plans.index.
-    return render_template("todo.html", title="Calendar", owner="Zeynep Yalçın", frs="FR-10, FR-11, FR-12")
+    today = _user_today()
+
+    month = request.args.get("month", today.isoformat()[:7])
+
+    try:
+        first_day = date.fromisoformat(month + "-01")
+    except ValueError:
+        abort(400)
+
+    year = first_day.year
+    month_number = first_day.month
+
+    last_day = date(
+        year,
+        month_number,
+        calendar.monthrange(year, month_number)[1]
+    )
+
+    plans = query(
+        CALENDAR_SQL,
+        (today, g.user["user_id"], first_day, last_day)
+    )
+
+    plans_by_day = {}
+
+    for plan in plans:
+        day = plan["planned_date"].day
+        plans_by_day.setdefault(day, []).append(plan)
+
+    weeks = calendar.monthcalendar(year, month_number)
+
+    return render_template(
+        "plans/index.html",
+        weeks=weeks,
+        plans_by_day=plans_by_day,
+        month=first_day.isoformat()[:7],
+        month_name=calendar.month_name[month_number],
+        year=year,
+        today=today,
+        first_day=first_day
+    )
+
+@bp.route("/new", methods=["GET", "POST"])
+@login_required
+def add():
+    today = _user_today()
+    user_id = g.user["user_id"]
+
+    outfits = query(SAVED_OUTFITS_SQL, (user_id,))
+
+    form = {
+        "outfit_id": "",
+        "planned_date": today.isoformat(),
+        "notes": ""
+    }
+
+    problems = {}
+    status = 200
+
+    if request.method == "POST":
+        form = {
+            "outfit_id": request.form.get("outfit_id", ""),
+            "planned_date": request.form.get("planned_date", ""),
+            "notes": request.form.get("notes", "").strip()
+        }
+
+        outfit_id = request.form.get("outfit_id", type=int)
+
+        if outfit_id is None or not 0 < outfit_id <= 2147483647:
+            problems["outfit_id"] = "Select a valid outfit."
+
+        try:
+            planned_date = date.fromisoformat(form["planned_date"])
+
+            if planned_date < today:
+                problems["planned_date"] = (
+                    "Plans cannot be scheduled in the past."
+                )
+
+        except ValueError:
+            problems["planned_date"] = "Enter a valid date."
+
+        if len(form["notes"]) > 255:
+            problems["notes"] = "Notes cannot exceed 255 characters."
+
+        if not problems:
+            try:
+                with transaction() as cur:
+                    cur.execute("""
+                        SELECT user_id, is_saved, is_archived
+                        FROM outfits
+                        WHERE outfit_id = %s
+                        FOR UPDATE
+                    """, (outfit_id,))
+
+                    outfit = cur.fetchone()
+
+                    if outfit is None:
+                        abort(404)
+
+                    if outfit["user_id"] != user_id:
+                        abort(403)
+
+                    if not outfit["is_saved"] or outfit["is_archived"]:
+                        problems["outfit_id"] = (
+                            "Select a saved, non-archived outfit."
+                        )
+                    else:
+                        cur.execute(
+                            INSERT_PLAN_SQL,
+                            (
+                                outfit_id,
+                                planned_date,
+                                form["notes"] or None
+                            )
+                        )
+
+            except errors.UniqueViolation:
+                problems["planned_date"] = (
+                    "This outfit is already planned for this date."
+                )
+                status = 409
+
+            else:
+                if not problems:
+                    flash("Plan added successfully.", "success")
+                    return redirect(url_for(
+                        "plans.index",
+                        month=planned_date.isoformat()[:7]
+                    ))
+
+        if problems and status == 200:
+            status = 400
+
+    return render_template(
+        "plans/form.html",
+        outfits=outfits,
+        form=form,
+        problems=problems,
+        today=today
+    ), status
