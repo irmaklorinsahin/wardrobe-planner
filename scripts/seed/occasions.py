@@ -32,8 +32,36 @@ from .common import fetch_rows, insert_many   # noqa: F401  (used once the TODOs
 
 def seed_occasions(ctx):
     """Phase 1: custom occasions for about 20 of ctx.regular_users()."""
-    # TODO (Dilem)
-    return {}
+    users = ctx.regular_users()
+    existing = fetch_rows(ctx.cur, "SELECT user_id, LOWER(name) FROM occasions")
+    needed = 40 - len(existing)
+    if not users or needed <= 0:
+        return {"occasions": 0}
+
+    owners = ctx.rng.sample(users, min(20, len(users), needed))
+    names_by_owner = {}
+    for user_id, name in existing:
+        names_by_owner.setdefault(user_id, set()).add(name)
+    global_names = names_by_owner.get(None, set())
+    themes = ("Book Club", "Brunch", "Campus", "Concert", "Family Dinner",
+              "Gallery Visit", "Hiking", "Weekend Market")
+
+    rows = []
+    for index in range(needed):
+        user_id = owners[index % len(owners)].user_id
+        own_names = names_by_owner.setdefault(user_id, set())
+        base = ctx.rng.choice(themes)
+        name = base
+        suffix = 2
+        while name.lower() in own_names or name.lower() in global_names:
+            name = f"{base} {suffix}"
+            suffix += 1
+        own_names.add(name.lower())
+        description = ctx.fake.sentence(nb_words=6)
+        rows.append((user_id, name, description[:255]))
+
+    insert_many(ctx.cur, "occasions", ("user_id", "name", "description"), rows)
+    return {"occasions": len(rows)}
 
 
 def seed_wear_logs(ctx):
