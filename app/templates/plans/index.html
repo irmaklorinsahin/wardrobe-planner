@@ -72,6 +72,31 @@
                                     </div>
                                 {% endif %}
 
+                                {% if plan.planned_date >= today %}
+
+                                    <div class="mt-2 d-flex flex-wrap gap-1">
+
+                                        <a href="{{ url_for('plans.move', plan_id=plan.plan_id) }}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Move
+                                        </a>
+
+                                        <form method="post"
+                                              action="{{ url_for('plans.cancel', plan_id=plan.plan_id) }}"
+                                              onsubmit="return confirm('Cancel this plan?');">
+
+                                            {{ csrf_field() }}
+
+                                            <button class="btn btn-sm btn-outline-danger">
+                                                Cancel
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                {% endif %}
+
                             </div>
 
                         {% endfor %}

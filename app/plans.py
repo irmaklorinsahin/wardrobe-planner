@@ -63,6 +63,28 @@ def _user_today():
     )
     return row["today"]
 
+PLAN_BY_ID_SQL = """
+    SELECT p.plan_id, p.outfit_id, p.planned_date,
+           p.notes, o.title, o.user_id,
+           o.is_saved, o.is_archived
+    FROM wardrobe_plans AS p
+    JOIN outfits AS o
+        ON p.outfit_id = o.outfit_id
+    WHERE p.plan_id = %s
+"""
+
+LOCK_PLAN_SQL = PLAN_BY_ID_SQL + " FOR UPDATE OF o, p"
+
+MOVE_PLAN_SQL = """
+    UPDATE wardrobe_plans
+    SET planned_date = %s
+    WHERE plan_id = %s
+"""
+
+DELETE_PLAN_SQL = """
+    DELETE FROM wardrobe_plans
+    WHERE plan_id = %s
+"""
 
 @bp.route("/")
 @login_required
@@ -208,3 +230,101 @@ def add():
         problems=problems,
         today=today
     ), status
+
+def _check_plan(plan, today):
+    if plan is None:
+        abort(404)
+
+    if plan["user_id"] != g.user["user_id"]:
+        abort(403)
+
+    if plan["planned_date"] < today:
+        abort(409)
+
+@bp.route("/<int:plan_id>/move", methods=["GET", "POST"])
+@login_required
+def move(plan_id):
+    today = _user_today()
+    problems = {}
+    status = 200
+
+    plan = query(PLAN_BY_ID_SQL, (plan_id,), one=True)
+    _check_plan(plan, today)
+
+    if not plan["is_saved"] or plan["is_archived"]:
+        abort(409)
+
+    form_date = plan["planned_date"].isoformat()
+
+    if request.method == "POST":
+        form_date = request.form.get("planned_date", "")
+
+        try:
+            new_date = date.fromisoformat(form_date)
+
+            if new_date < today:
+                problems["planned_date"] = (
+                    "Plans cannot be moved to the past."
+                )
+
+        except ValueError:
+            problems["planned_date"] = "Enter a valid date."
+
+        if problems:
+            status = 400
+        else:
+            try:
+                with transaction() as cur:
+                    cur.execute(LOCK_PLAN_SQL, (plan_id,))
+                    plan = cur.fetchone()
+
+                    _check_plan(plan, today)
+
+                    if not plan["is_saved"] or plan["is_archived"]:
+                        abort(409)
+
+                    cur.execute(
+                        MOVE_PLAN_SQL,
+                        (new_date, plan_id)
+                    )
+
+            except errors.UniqueViolation:
+                problems["planned_date"] = (
+                    "This outfit is already planned for this date."
+                )
+                status = 409
+
+            else:
+                flash("Plan moved successfully.", "success")
+
+                return redirect(url_for(
+                    "plans.index",
+                    month=new_date.isoformat()[:7]
+                ))
+
+    return render_template(
+        "plans/move.html",
+        plan=plan,
+        form_date=form_date,
+        problems=problems,
+        today=today
+    ), status
+
+@bp.route("/<int:plan_id>/cancel", methods=["POST"])
+@login_required
+def cancel(plan_id):
+    today = _user_today()
+
+    with transaction() as cur:
+        cur.execute(LOCK_PLAN_SQL, (plan_id,))
+        plan = cur.fetchone()
+
+        _check_plan(plan, today)
+
+        month = plan["planned_date"].isoformat()[:7]
+
+        cur.execute(DELETE_PLAN_SQL, (plan_id,))
+
+    flash("Plan cancelled successfully.", "success")
+
+    return redirect(url_for("plans.index", month=month))
