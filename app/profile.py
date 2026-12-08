@@ -2,20 +2,31 @@
 
     /profile/        account details + profile   (users JOIN user_profiles)
     /profile/edit    change bio, preferred style, top size and shoe size
+    /profile/account change e-mail or password, delete the account (FR-01)
 
 The allowed styles, sizes and the shoe-size range are enforced by the CHECK
 constraints in database/schema/02_user_profiles.sql. The dropdown values are
 also checked here; for the shoe size this page only checks that it is a number,
 so a value the database rejects (e.g. 60) comes back as a CheckViolation and is
 shown under the field.
+
+Every account change asks for the current password first.  Deleting an account
+runs in ONE transaction: the user's wear logs go first (their FKs are NO ACTION,
+and item_usage_logs follow them by CASCADE), then the users row, which cascades
+to the profile, garments, occasions, outfits and plans.  If the user is the
+last admin, trigger T1 raises WP409 and everything is rolled back.
 """
 from decimal import Decimal, InvalidOperation
 
-from flask import Blueprint, flash, g, redirect, render_template, request, url_for
-from psycopg2 import errors
+import psycopg2
 
-from .auth import login_required
-from .db import execute, query
+from flask import (Blueprint, flash, g, redirect, render_template, request, session,
+                   url_for)
+from psycopg2 import errors
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from .auth import email_problem, login_required
+from .db import execute, query, transaction
 
 bp = Blueprint("profile", __name__, url_prefix="/profile")
 
@@ -101,3 +112,89 @@ def edit():
 
     return render_template("profile/edit.html", form=form, problems=problems,
                            styles=STYLES, top_sizes=TOP_SIZES), 400 if problems else 200
+
+
+# --- Account settings: e-mail, password, delete ------------------------------
+
+def _password_ok(password):
+    row = query("SELECT password_hash FROM users WHERE user_id = %s",
+                (g.user["user_id"],), one=True)
+    return row is not None and check_password_hash(row["password_hash"], password)
+
+
+def _account_page(problems=None, form=None, status=200):
+    return render_template("profile/account.html", problems=problems or {},
+                           form=form or {"email": g.user["email"]}), status
+
+
+@bp.route("/account")
+@login_required
+def account():
+    return _account_page()
+
+
+@bp.route("/account/email", methods=["POST"])
+@login_required
+def change_email():
+    email = request.form.get("email", "").strip()
+    form = {"email": email}
+    problem = email_problem(email)
+    if problem:
+        return _account_page({"email": problem}, form, 400)
+    if not _password_ok(request.form.get("password", "")):
+        return _account_page({"email_password": "Current password is wrong."}, form, 400)
+    if email == g.user["email"]:
+        return _account_page({"email": "This is already your e-mail."}, form, 400)
+    try:
+        execute("UPDATE users SET email = %s WHERE user_id = %s", (email, g.user["user_id"]))
+    except errors.UniqueViolation:
+        return _account_page({"email": "This e-mail is already registered."}, form, 409)
+    except errors.CheckViolation:
+        return _account_page({"email": "Enter a valid e-mail address."}, form, 400)
+    flash("E-mail updated.", "success")
+    return redirect(url_for("profile.account"))
+
+
+@bp.route("/account/password", methods=["POST"])
+@login_required
+def change_password():
+    new = request.form.get("new_password", "")
+    problems = {}
+    if not _password_ok(request.form.get("password", "")):
+        problems["password"] = "Current password is wrong."
+    elif len(new) < 8:
+        problems["new_password"] = "New password must be at least 8 characters."
+    elif new != request.form.get("confirm", ""):
+        problems["confirm"] = "Passwords do not match."
+    if problems:
+        return _account_page(problems, status=400)
+    execute("UPDATE users SET password_hash = %s WHERE user_id = %s",
+            (generate_password_hash(new), g.user["user_id"]))
+    flash("Password changed.", "success")
+    return redirect(url_for("profile.account"))
+
+
+@bp.route("/account/delete", methods=["POST"])
+@login_required
+def delete_account():
+    if not _password_ok(request.form.get("password", "")):
+        return _account_page({"delete_password": "Current password is wrong."}, status=400)
+    user_id = g.user["user_id"]
+    try:
+        with transaction() as cur:
+            # wear_logs -> outfits is NO ACTION, so the history goes first
+            # (item_usage_logs rows are removed with their wear by CASCADE)
+            cur.execute("""DELETE FROM wear_logs w USING outfits o
+                            WHERE w.outfit_id = o.outfit_id AND o.user_id = %s""", (user_id,))
+            cur.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
+    except errors.ForeignKeyViolation:
+        return _account_page({"delete": "Your account is still referenced by other data "
+                                        "and could not be deleted."}, status=409)
+    except psycopg2.Error as e:
+        if e.pgcode != "WP409":         # T1: the system must keep one admin
+            raise
+        return _account_page({"delete": "You are the last admin. Make another account "
+                                        "admin before deleting yours."}, status=409)
+    session.clear()
+    flash("Your account has been deleted.", "info")
+    return redirect(url_for("auth.login"))

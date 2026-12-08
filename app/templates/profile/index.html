@@ -5,7 +5,10 @@
   <div class="col-md-7 col-lg-6">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h1 class="h3 mb-0">My profile</h1>
-      <a class="btn btn-dark btn-sm" href="{{ url_for('profile.edit') }}">Edit profile</a>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-dark btn-sm" href="{{ url_for('profile.account') }}">Account settings</a>
+        <a class="btn btn-dark btn-sm" href="{{ url_for('profile.edit') }}">Edit profile</a>
+      </div>
     </div>
 
     <div class="card card-body mb-3">
