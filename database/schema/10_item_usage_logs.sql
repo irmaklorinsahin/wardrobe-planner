@@ -38,18 +38,22 @@ CREATE OR REPLACE FUNCTION check_usage_date()
 RETURNS TRIGGER AS $$
 DECLARE
     item_purchase_date DATE;
+    item_owner_id INT;
 BEGIN
-    IF NEW.worn_date > app_today() THEN
-        RAISE EXCEPTION 'Wear date cannot be in the future';
-    END IF;
-
-    SELECT purchase_date INTO item_purchase_date
+    SELECT purchase_date, user_id
+    INTO item_purchase_date, item_owner_id
     FROM clothing_items
     WHERE item_id = NEW.item_id;
 
+    IF NEW.worn_date > user_today(item_owner_id) THEN
+        RAISE EXCEPTION 'Wear date cannot be in the future'
+            USING ERRCODE = 'WP409';
+    END IF;
+
     IF item_purchase_date IS NOT NULL
        AND NEW.worn_date < item_purchase_date THEN
-        RAISE EXCEPTION 'Wear date cannot be before purchase date';
+        RAISE EXCEPTION 'Wear date cannot be before purchase date'
+            USING ERRCODE = 'WP409';
     END IF;
 
     RETURN NEW;
@@ -57,6 +61,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_usage_date_check
-BEFORE INSERT OR UPDATE ON item_usage_logs
+BEFORE INSERT OR UPDATE OF worn_date, item_id
+ON item_usage_logs
 FOR EACH ROW
 EXECUTE FUNCTION check_usage_date();
