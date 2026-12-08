@@ -14,6 +14,21 @@ from .db import execute, query, transaction  # noqa: F401
 bp = Blueprint("plans", __name__, url_prefix="/plans")
 
 
+def create_usage_logs_for_wear(cur, wear_id):
+    """Create one usage log for each garment in a worn outfit."""
+    cur.execute("""
+        INSERT INTO item_usage_logs
+            (item_id, wear_id, worn_date)
+        SELECT
+            oi.item_id,
+            w.wear_id,
+            w.worn_date
+        FROM wear_logs AS w
+        JOIN outfit_items AS oi
+            ON w.outfit_id = oi.outfit_id
+        WHERE w.wear_id = %s
+    """, (wear_id,))
+
 @bp.route("/")
 @login_required
 def index():
