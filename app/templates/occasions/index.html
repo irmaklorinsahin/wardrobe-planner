@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Global occasions' if global_only else 'Occasions' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Global occasions' if global_only else 'Occasions' }}</h1>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-dark" href="{{ url_for('occasions.add_global' if global_only else 'occasions.add') }}">Add occasion</a>
+  {% if global_only %}
+    <a class="btn btn-outline-dark" href="{{ url_for('occasions.index') }}">All visible occasions</a>
+  {% else %}
+    {% if g.user.role == 'admin' %}<a class="btn btn-outline-dark" href="{{ url_for('occasions.global_index') }}">Manage global occasions</a>{% endif %}
+    <a class="btn btn-outline-dark" href="{{ url_for('occasions.wears') }}">Wear history</a>
+    <a class="btn btn-outline-dark" href="{{ url_for('occasions.analytics') }}">Occasion analysis</a>
+  {% endif %}
+</div>
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Name</th><th>Scope</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for row in occasions %}
+    <tr>
+      <td>{{ row.name }}</td>
+      <td>{{ 'Global' if row.user_id is none else 'Personal' }}</td>
+      <td>{{ row.description or '—' }}</td>
+      <td>{{ 'Active' if row.is_active else 'Inactive' }}</td>
+      <td>
+      {% if row.user_id == g.user.user_id or (row.user_id is none and g.user.role == 'admin') %}
+        <a class="btn btn-sm btn-outline-dark" href="{{ url_for('occasions.edit', occasion_id=row.occasion_id) }}">Edit</a>
+        {% for action in (('deactivate' if row.is_active else 'reactivate'), 'delete') %}
+          <form class="d-inline" method="post" action="{{ url_for('occasions.change', occasion_id=row.occasion_id, action=action) }}">
+            {{ csrf_field() }}
+            <button class="btn btn-sm {{ 'btn-outline-danger' if action == 'delete' else 'btn-outline-dark' }}">{{ action | capitalize }}</button>
+          </form>
+        {% endfor %}
+      {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No occasions yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

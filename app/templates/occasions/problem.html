@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Occasions{% endblock %}
+{% block content %}
+<h1>Could not complete the request</h1>
+<p>{{ message }}</p>
+<a class="btn btn-outline-dark" href="{{ url_for('occasions.index') }}">Occasions</a>
+<a class="btn btn-outline-dark" href="{{ url_for('occasions.wears') }}">Wear history</a>
+{% endblock %}
