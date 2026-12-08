@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Occasion analysis{% endblock %}
+{% block content %}
+<h1>Occasion analysis</h1>
+<a class="btn btn-outline-dark mb-3" href="{{ url_for('occasions.index') }}">Occasions</a>
+<div class="table-responsive">
+<table class="table">
+  <thead><tr><th>Rank</th><th>Occasion</th><th>Saved outfits</th><th>Favorite rate</th><th>Wears</th><th>Avg. cost per wear (TRY)</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td>{{ row.wear_rank }}</td>
+      <td>{{ row.occasion }}{% if row.is_active is sameas false %} (inactive){% endif %}</td>
+      <td>{{ row.outfit_count }}</td>
+      <td>{{ '%.2f' | format(row.favorite_ratio * 100) }}%</td>
+      <td>{{ row.wears }}</td>
+      <td>{{ row.avg_cost_per_wear if row.avg_cost_per_wear is not none else '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Wear history{% endblock %}
+{% block content %}
+<h1>Wear history</h1>
+<a class="btn btn-outline-dark mb-3" href="{{ url_for('occasions.index') }}">Occasions</a>
+{% if not can_record %}
+  <p>New wear records will be available once garment usage is connected.</p>
+{% elif not outfits %}
+  <p>Save an outfit before recording a wear.</p>
+{% else %}
+  <h2 class="h4">Record a wear</h2>
+  <form method="post" action="{{ url_for('occasions.record_wear') }}" class="row g-2 align-items-end mb-4">
+    {{ csrf_field() }}
+    <div class="col-md">
+      <label class="form-label" for="outfit_id">Outfit</label>
+      <select class="form-select" id="outfit_id" name="outfit_id" required>
+        {% for outfit in outfits %}<option value="{{ outfit.outfit_id }}">{{ outfit.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md">
+      <label class="form-label" for="worn_date">Date</label>
+      <input class="form-control" type="date" id="worn_date" name="worn_date" value="{{ today }}" max="{{ today }}" required>
+    </div>
+    <div class="col-md">
+      <label class="form-label" for="notes">Notes</label>
+      <input class="form-control" id="notes" name="notes" maxlength="255">
+    </div>
+    <div class="col-md-auto"><button class="btn btn-dark">Record</button></div>
+  </form>
+{% endif %}
+<h2 class="h4">Daily history</h2>
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Date</th><th>Outfit</th><th>Occasion</th><th>Days since last wear</th><th>Notes</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for row in history %}
+    <tr>
+      <td>{{ row.worn_date }}</td>
+      <td>{{ row.title }}{% if row.is_archived %} (archived){% endif %}</td>
+      <td>{{ row.occasion }}</td>
+      <td>{{ row.gap_days if row.gap_days is not none else '—' }}</td>
+      <td>
+        <form class="d-flex gap-2" method="post" action="{{ url_for('occasions.change_wear', wear_id=row.wear_id, action='notes') }}">
+          {{ csrf_field() }}
+          <input class="form-control form-control-sm" name="notes" aria-label="Notes for {{ row.title }} on {{ row.worn_date }}" value="{{ row.notes or '' }}" maxlength="255">
+          <button class="btn btn-sm btn-outline-dark">Save</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="{{ url_for('occasions.change_wear', wear_id=row.wear_id, action='delete') }}">
+          {{ csrf_field() }}
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No wears recorded.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<h2 class="h4">Monthly summary</h2>
+<div class="table-responsive">
+<table class="table">
+  <thead><tr><th>Month</th><th>Outfit</th><th>Wears</th><th>Average gap (days)</th><th>Longest gap (days)</th></tr></thead>
+  <tbody>
+  {% for row in monthly %}
+    <tr>
+      <td>{{ row.month.strftime('%Y-%m') }}</td><td>{{ row.title }}</td><td>{{ row.wears }}</td>
+      <td>{{ row.avg_gap_days if row.avg_gap_days is not none else '—' }}</td>
+      <td>{{ row.longest_gap_days if row.longest_gap_days is not none else '—' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No monthly history yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
