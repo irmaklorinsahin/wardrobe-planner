@@ -19,13 +19,71 @@ Rules to respect:
 Order: seed_plans runs before Dilem's seed_wear_logs (she matches about half of the
 past plans), seed_usage_logs runs right after it.
 """
-from .common import fetch_rows, insert_many   # noqa: F401  (used once the TODOs are done)
+from datetime import timedelta
+
+from .common import fetch_rows, insert_many
 
 
 def seed_plans(ctx):
     """Phase 1: about 600 plans for saved outfits of the generated users."""
-    # TODO (Zeynep)
-    return {}
+
+    users = {
+        user.user_id: user.registered.date()
+        for user in ctx.regular_users()
+    }
+
+    if not users:
+        return {"wardrobe_plans": 0}
+
+    outfits = fetch_rows(ctx.cur, """
+        SELECT outfit_id, user_id
+        FROM outfits
+        WHERE user_id = ANY(%s)
+          AND is_saved = TRUE
+        ORDER BY outfit_id
+    """, (list(users),))
+
+    past_candidates = []
+    future_candidates = []
+
+    for outfit_id, user_id in outfits:
+        for offset in range(-60, 31):
+
+            planned_date = ctx.today + timedelta(days=offset)
+
+            if planned_date < users[user_id]:
+                continue
+
+            if (outfit_id, planned_date) in ctx.plan_days:
+                continue
+
+            if planned_date < ctx.today:
+                past_candidates.append((outfit_id, planned_date))
+            else:
+                future_candidates.append((outfit_id, planned_date))
+
+    past_plans = ctx.rng.sample(
+        past_candidates,
+        min(400, len(past_candidates))
+    )
+
+    future_plans = ctx.rng.sample(
+        future_candidates,
+        min(200, len(future_candidates))
+    )
+
+    rows = past_plans + future_plans
+
+    insert_many(
+        ctx.cur,
+        "wardrobe_plans",
+        ("outfit_id", "planned_date"),
+        rows
+    )
+
+    ctx.plan_days.update(rows)
+
+    return {"wardrobe_plans": len(rows)}
 
 
 def seed_usage_logs(ctx):
