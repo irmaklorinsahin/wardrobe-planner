@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Registrations{% endblock %}
+{% block content %}
+{% include "admin/_tabs.html" %}
+<p class="text-muted">
+  Profile completeness = how many of bio, preferred style, top size and shoe size are
+  filled in (0, 25, 50, 75 or 100 %).
+</p>
+
+<h2 class="h5">New accounts per month</h2>
+<table class="table table-sm table-striped bg-white w-auto">
+  <thead>
+    <tr><th>Month</th><th>Role</th><th class="text-end">New accounts</th>
+        <th class="text-end">Avg. completeness</th><th class="text-end">Total so far</th></tr>
+  </thead>
+  <tbody>
+  {% for r in monthly %}
+    <tr>
+      <td>{{ r.month }}</td><td>{{ r.role }}</td>
+      <td class="text-end">{{ r.new_accounts }}</td>
+      <td class="text-end">{{ r.avg_completeness_pct }} %</td>
+      <td class="text-end">{{ r.cumulative_accounts }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No accounts.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="h5 mt-4">Users below the average completeness</h2>
+<p class="text-muted small">Regular users only; the average is computed over all regular users.</p>
+<table class="table table-sm table-striped bg-white w-auto">
+  <thead>
+    <tr><th>Username</th><th>Registered</th><th class="text-end">Completeness</th>
+        <th>Missing</th></tr>
+  </thead>
+  <tbody>
+  {% for r in below %}
+    <tr>
+      <td>{{ r.username }}</td><td>{{ r.registered_on }}</td>
+      <td class="text-end">{{ r.completeness_pct }} %</td><td>{{ r.missing_fields }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4">Nobody is below the average.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

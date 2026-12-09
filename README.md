@@ -42,7 +42,8 @@ app/
   __init__.py        Flask app factory
   config.py          settings read from .env
   db.py              connection per request, query() / execute() helpers (raw SQL)
-  routes.py          pages: / (status), /users (admin user list)
+  routes.py          / (database status page)
+  admin.py           /admin: users (role, delete), CQ-01 and CQ-06 reports
   templates/         Jinja2 templates
 database/
   schema/            one CREATE TABLE file per table, numbered in foreign-key order

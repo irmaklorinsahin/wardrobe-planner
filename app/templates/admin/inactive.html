@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Inactive accounts{% endblock %}
+{% block content %}
+{% include "admin/_tabs.html" %}
+<p class="text-muted">
+  Regular users who registered more than 30 days ago and never added a garment or an outfit.
+</p>
+<table class="table table-sm table-striped bg-white w-auto align-middle">
+  <thead>
+    <tr><th>Username</th><th>E-mail</th><th>Registered</th><th class="text-end">Age (days)</th>
+        <th class="text-end">Profile</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.username }}</td><td>{{ r.email }}</td><td>{{ r.registered_on }}</td>
+      <td class="text-end">{{ r.account_age_days }}</td>
+      <td class="text-end">{{ r.profile_completeness_pct }} %</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.delete', user_id=r.user_id) }}"
+              onsubmit='return confirm({{ ("Delete " ~ r.username ~ "? This cannot be undone.")|tojson }})'>
+          {{ csrf_field() }}
+          <input type="hidden" name="back" value="inactive">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No inactive accounts.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
