@@ -4,7 +4,7 @@ categories needs nothing here: the fixed list of 12 is already in database/seed/
 Generates ~1,000 garments across regular users with weighted categories, retail
 brands, TRY prices and purchase dates, leaving 3 accounts empty for CQ-06.
 """
-from datetime import timedelta
+from datetime import date, timedelta
 
 from .common import fetch_rows, insert_many
 
@@ -63,9 +63,10 @@ def _make_item(rng, user, cat_id, cat_name, today):
     if rng.random() < NO_DATE_RATE:
         bought = None
     else:
-        reg_day = user.registered.date()
-        max_offset = min(30, max(0, (today - reg_day).days))
-        bought = reg_day + timedelta(days=rng.randint(0, max_offset))
+        earliest = date(2023, 1, 1)
+        latest = min(today, user.registered.date() + timedelta(days=30))
+        span = max(0, (latest - earliest).days)
+        bought = earliest + timedelta(days=rng.randint(0, span))
 
     return (user.user_id, cat_id, name, color, brand, season, price, bought)
 
@@ -103,4 +104,28 @@ def seed_items(ctx):
 
 def archive_items(ctx):
     """Phase 3: set is_active = FALSE for ~5% of the generated garments that have wear history."""
-    return {}
+    owners = [user.user_id for user in ctx.regular_users()]
+    worn_ids = [
+        item_id
+        for (item_id,) in fetch_rows(
+            ctx.cur,
+            """SELECT ci.item_id
+                 FROM clothing_items ci
+                WHERE ci.user_id = ANY(%s)
+                  AND ci.is_active = TRUE
+                  AND EXISTS (
+                      SELECT 1 FROM item_usage_logs u WHERE u.item_id = ci.item_id
+                  )
+                ORDER BY ci.item_id""",
+            (owners,),
+        )
+    ]
+    count = (len(worn_ids) + 10) // 20
+    if not count:
+        return {"clothing_items": 0}
+    selected = ctx.rng.sample(worn_ids, count)
+    ctx.cur.execute(
+        "UPDATE clothing_items SET is_active = FALSE WHERE item_id = ANY(%s)",
+        (selected,),
+    )
+    return {"clothing_items": ctx.cur.rowcount}
