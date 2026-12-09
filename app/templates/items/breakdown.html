@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Category & Season Breakdown{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Wardrobe breakdown</h1>
+    <p class="text-muted mb-0">Category and season value breakdown with ROLLUP subtotals (CQ-07)</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-dark btn-sm" href="{{ url_for('items.brands') }}">Brand analysis</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('items.index') }}">Back to wardrobe</a>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('items.breakdown') }}" class="card card-body mb-3 py-2">
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-4 col-md-3">
+      <label class="form-label small mb-1" for="status">Include garments</label>
+      <select class="form-select form-select-sm" id="status" name="status">
+        <option value="active" {{ 'selected' if selected_status == 'active' }}>Active only</option>
+        <option value="archived" {{ 'selected' if selected_status == 'archived' }}>Archived only</option>
+        <option value="all" {{ 'selected' if selected_status == 'all' }}>All garments</option>
+      </select>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-sm btn-dark" type="submit">Apply</button>
+    </div>
+  </div>
+</form>
+
+{% if rows %}
+<div class="table-responsive">
+  <table class="table table-sm bg-white align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Category</th>
+        <th>Season</th>
+        <th class="text-end">Items</th>
+        <th class="text-end">Total value (TRY)</th>
+        <th class="text-end">Total wears</th>
+        <th class="text-end">Share of wardrobe</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ 'table-dark fw-bold' if r.is_grand_total else ('table-secondary fw-semibold' if r.is_subtotal else '') }}">
+        <td>{{ r.category }}</td>
+        <td>{{ r.season }}</td>
+        <td class="text-end">{{ r.item_count }}</td>
+        <td class="text-end">{{ "%.2f"|format(r.total_value) }}</td>
+        <td class="text-end">{{ r.total_wears }}</td>
+        <td class="text-end">
+          {% if r.pct_of_wardrobe_value is not none %}{{ "%.2f"|format(r.pct_of_wardrobe_value) }}%{% else %}N/A{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card card-body text-center py-4">
+  <p class="text-muted mb-0">No garments available for breakdown.</p>
+</div>
+{% endif %}
+{% endblock %}
