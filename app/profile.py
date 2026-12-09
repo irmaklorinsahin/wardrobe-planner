@@ -174,19 +174,28 @@ def change_password():
     return redirect(url_for("profile.account"))
 
 
+def delete_user(cur, user_id):
+    """Delete one account and everything it owns (also used by the admin page).
+
+    Call it inside transaction().  wear_logs -> outfits is NO ACTION, so the wear
+    history goes first (item_usage_logs rows go with their wear by CASCADE); the
+    users row then cascades to everything else.  Returns the number of users
+    deleted (0 = no such user).  T1 raises WP409 for the last admin.
+    """
+    cur.execute("""DELETE FROM wear_logs w USING outfits o
+                    WHERE w.outfit_id = o.outfit_id AND o.user_id = %s""", (user_id,))
+    cur.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
+    return cur.rowcount
+
+
 @bp.route("/account/delete", methods=["POST"])
 @login_required
 def delete_account():
     if not _password_ok(request.form.get("password", "")):
         return _account_page({"delete_password": "Current password is wrong."}, status=400)
-    user_id = g.user["user_id"]
     try:
         with transaction() as cur:
-            # wear_logs -> outfits is NO ACTION, so the history goes first
-            # (item_usage_logs rows are removed with their wear by CASCADE)
-            cur.execute("""DELETE FROM wear_logs w USING outfits o
-                            WHERE w.outfit_id = o.outfit_id AND o.user_id = %s""", (user_id,))
-            cur.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
+            delete_user(cur, g.user["user_id"])
     except errors.ForeignKeyViolation:
         return _account_page({"delete": "Your account is still referenced by other data "
                                         "and could not be deleted."}, status=409)

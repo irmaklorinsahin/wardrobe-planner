@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+{% include "admin/_tabs.html" %}
+<p class="text-muted">{{ users|length }} accounts · <code>users LEFT JOIN user_profiles</code></p>
+<div class="table-responsive">
+<table class="table table-sm table-striped bg-white align-middle">
+  <thead>
+    <tr><th>#</th><th>Username</th><th>E-mail</th><th>Registered</th>
+        <th>Style</th><th>Top</th><th>Shoe</th><th>Role</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.user_id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td>
+      <td>{{ u.registered_on }}</td>
+      <td>{{ u.preferred_style or '–' }}</td><td>{{ u.top_size or '–' }}</td>
+      <td>{{ u.shoe_size or '–' }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.change_role', user_id=u.user_id) }}"
+              class="d-flex gap-1">
+          {{ csrf_field() }}
+          <select name="role" class="form-select form-select-sm" style="width: 6.5rem"
+                  aria-label="Role of {{ u.username }}">
+            {% for r in roles %}<option {{ 'selected' if r == u.role }}>{{ r }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-sm btn-outline-dark">Save</button>
+        </form>
+      </td>
+      <td>
+        {% if u.user_id == g.user.user_id %}
+          <span class="text-muted small">you</span>
+        {% else %}
+          <form method="post" action="{{ url_for('admin.delete', user_id=u.user_id) }}"
+                onsubmit='return confirm({{ ("Delete " ~ u.username ~ " and all of their data? This cannot be undone.")|tojson }})'>
+            {{ csrf_field() }}
+            <input type="hidden" name="back" value="users">
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9">No users.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

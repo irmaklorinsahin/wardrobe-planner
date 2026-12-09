@@ -17,7 +17,7 @@
           <a class="nav-link" href="{{ url_for('plans.index') }}">Calendar</a>
           <a class="nav-link" href="{{ url_for('occasions.index') }}">Occasions</a>
           {% if g.user.role == 'admin' %}
-            <a class="nav-link" href="{{ url_for('main.users') }}">Users</a>
+            <a class="nav-link" href="{{ url_for('admin.users') }}">Admin</a>
           {% endif %}
         {% endif %}
       </div>

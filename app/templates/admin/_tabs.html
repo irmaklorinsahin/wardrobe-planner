@@ -1,0 +1,13 @@
+{# Shared header of the admin pages: title + tabs + error message #}
+<h1 class="h3">Admin</h1>
+<ul class="nav nav-tabs mb-3">
+  {% for endpoint, label in [("admin.users", "Users"),
+                             ("admin.registrations", "Registrations (CQ-01)"),
+                             ("admin.inactive", "Inactive accounts (CQ-06)")] %}
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == endpoint }}"
+         href="{{ url_for(endpoint) }}">{{ label }}</a>
+    </li>
+  {% endfor %}
+</ul>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
