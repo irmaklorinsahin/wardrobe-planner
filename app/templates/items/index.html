@@ -1,13 +1,80 @@
 {% extends "base.html" %}
 {% block title %}My Wardrobe{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <div>
     <h1 class="h3 mb-0">My Wardrobe</h1>
-    <p class="text-muted mb-0">{{ items|length }} active garment{{ '' if items|length == 1 else 's' }}</p>
+    <p class="text-muted mb-0">{{ items|length }} garment{{ '' if items|length == 1 else 's' }} shown</p>
   </div>
-  <a class="btn btn-dark" href="{{ url_for('items.add') }}">Add garment</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-dark btn-sm" href="{{ url_for('items.brands') }}">Brand analysis</a>
+    <a class="btn btn-outline-dark btn-sm" href="{{ url_for('items.breakdown') }}">Category breakdown</a>
+    {% if g.user.role == 'admin' %}
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('items.categories') }}">Manage categories</a>
+    {% endif %}
+    <a class="btn btn-dark btn-sm" href="{{ url_for('items.add') }}">Add garment</a>
+  </div>
 </div>
+
+{% if conflict_error %}
+  <div class="alert alert-danger">{{ conflict_error }}</div>
+{% endif %}
+
+<form method="get" action="{{ url_for('items.index') }}" class="card card-body mb-3 py-2">
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label small mb-1" for="f_category">Category</label>
+      <select class="form-select form-select-sm" id="f_category" name="category_id">
+        <option value="">All categories</option>
+        {% for c in categories %}
+          <option value="{{ c.category_id }}" {{ 'selected' if filters.category_raw == (c.category_id|string) }}>
+            {{ c.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small mb-1" for="f_season">Season</label>
+      <select class="form-select form-select-sm" id="f_season" name="season">
+        <option value="">All seasons</option>
+        {% for s in seasons %}
+          <option value="{{ s }}" {{ 'selected' if filters.season == s }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small mb-1" for="f_color">Color</label>
+      <select class="form-select form-select-sm" id="f_color" name="color">
+        <option value="">All colors</option>
+        {% for col in colors %}
+          <option value="{{ col }}" {{ 'selected' if filters.color == col }}>{{ col }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small mb-1" for="f_brand">Brand</label>
+      <input class="form-control form-control-sm" id="f_brand" name="brand"
+             placeholder="Search brand..." value="{{ filters.brand }}">
+    </div>
+
+    <div class="col-sm-6 col-md-1">
+      <label class="form-label small mb-1" for="f_status">Show</label>
+      <select class="form-select form-select-sm" id="f_status" name="status">
+        <option value="active" {{ 'selected' if filters.status == 'active' }}>Active</option>
+        <option value="archived" {{ 'selected' if filters.status == 'archived' }}>Archived</option>
+        <option value="all" {{ 'selected' if filters.status == 'all' }}>All</option>
+      </select>
+    </div>
+
+    <div class="col-sm-6 col-md-2 d-flex gap-1">
+      <button class="btn btn-sm btn-dark w-100" type="submit">Filter</button>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('items.index') }}">Reset</a>
+    </div>
+  </div>
+</form>
 
 {% if items %}
 <div class="table-responsive">
@@ -28,7 +95,12 @@
     <tbody>
     {% for item in items %}
       <tr>
-        <td class="fw-medium">{{ item.name }}</td>
+        <td class="fw-medium">
+          {{ item.name }}
+          {% if not item.is_active %}
+            <span class="badge text-bg-warning ms-1">Archived</span>
+          {% endif %}
+        </td>
         <td>{{ item.category }}</td>
         <td><span class="badge text-bg-secondary">{{ item.slot }}</span></td>
         <td>{{ item.color }}</td>
@@ -38,8 +110,23 @@
           {% if item.purchase_price is not none %}{{ "%.2f"|format(item.purchase_price) }}{% else %}–{% endif %}
         </td>
         <td>{{ item.purchase_date or '–' }}</td>
-        <td class="text-end">
-          <a class="btn btn-sm btn-outline-dark" href="{{ url_for('items.edit', item_id=item.item_id) }}">Edit</a>
+        <td class="text-end text-nowrap">
+          {% if item.is_active %}
+            <a class="btn btn-sm btn-outline-dark" href="{{ url_for('items.edit', item_id=item.item_id) }}">Edit</a>
+            <form method="post" action="{{ url_for('items.archive', item_id=item.item_id) }}" class="d-inline">
+              {{ csrf_field() }}
+              <button class="btn btn-sm btn-outline-warning" type="submit">Archive</button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('items.restore', item_id=item.item_id) }}" class="d-inline">
+              {{ csrf_field() }}
+              <button class="btn btn-sm btn-outline-success" type="submit">Restore</button>
+            </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('items.delete', item_id=item.item_id) }}" class="d-inline">
+            {{ csrf_field() }}
+            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+          </form>
         </td>
       </tr>
     {% endfor %}
@@ -48,9 +135,10 @@
 </div>
 {% else %}
 <div class="card card-body text-center py-4">
-  <p class="text-muted mb-2">Your wardrobe has no garments yet.</p>
+  <p class="text-muted mb-2">No garments match the current filter.</p>
   <div>
-    <a class="btn btn-dark btn-sm" href="{{ url_for('items.add') }}">Add your first garment</a>
+    <a class="btn btn-outline-secondary btn-sm me-1" href="{{ url_for('items.index') }}">Clear filters</a>
+    <a class="btn btn-dark btn-sm" href="{{ url_for('items.add') }}">Add garment</a>
   </div>
 </div>
 {% endif %}
