@@ -1,6 +1,5 @@
 """Occasion management, outfit wears and analytics (FR-13–FR-15)."""
 from datetime import date
-from pathlib import Path
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from psycopg2 import Error, errors
@@ -10,7 +9,99 @@ from .auth import admin_required, login_required
 from .db import query, transaction
 
 bp = Blueprint("occasions", __name__, url_prefix="/occasions")
-QUERIES = Path(__file__).resolve().parents[1] / "database" / "queries"
+OCCASION_ANALYSIS_SQL = """
+WITH current_outfits AS (
+    SELECT COALESCE(occasion_id, 0) AS occ_key,
+           COUNT(*) AS outfit_count,
+           COUNT(*) FILTER (WHERE is_favorite)::numeric / COUNT(*) AS favorite_ratio
+    FROM outfits
+    WHERE user_id = %(user_id)s AND is_saved AND NOT is_archived
+    GROUP BY COALESCE(occasion_id, 0)
+), historical_wears AS (
+    SELECT COALESCE(w.occasion_id, 0) AS occ_key, COUNT(*) AS wears
+    FROM wear_logs w JOIN outfits o USING (outfit_id)
+    WHERE o.user_id = %(user_id)s
+    GROUP BY COALESCE(w.occasion_id, 0)
+), outfit_values AS (
+    SELECT oi.outfit_id,
+           CASE WHEN BOOL_AND(ci.purchase_price IS NOT NULL)
+                THEN SUM(ci.purchase_price) END AS outfit_value
+    FROM outfit_items oi
+    JOIN clothing_items ci USING (item_id)
+    JOIN outfits o USING (outfit_id)
+    WHERE o.user_id = %(user_id)s
+    GROUP BY oi.outfit_id
+), outfit_wears AS (
+    SELECT w.outfit_id, COUNT(*) AS wear_count
+    FROM wear_logs w JOIN outfits o USING (outfit_id)
+    WHERE o.user_id = %(user_id)s
+    GROUP BY w.outfit_id
+), costs AS (
+    SELECT COALESCE(o.occasion_id, 0) AS occ_key,
+           AVG(v.outfit_value / NULLIF(w.wear_count, 0)) AS avg_cost_per_wear
+    FROM outfits o
+    JOIN outfit_values v USING (outfit_id)
+    JOIN outfit_wears w USING (outfit_id)
+    WHERE o.user_id = %(user_id)s
+    GROUP BY COALESCE(o.occasion_id, 0)
+), combined AS (
+    SELECT COALESCE(c.occ_key, h.occ_key, k.occ_key) AS occ_key,
+           c.outfit_count, c.favorite_ratio, h.wears, k.avg_cost_per_wear
+    FROM current_outfits c
+    FULL OUTER JOIN historical_wears h ON h.occ_key = c.occ_key
+    FULL OUTER JOIN costs k ON k.occ_key = COALESCE(c.occ_key, h.occ_key)
+), visible_occasions AS (
+    SELECT occasion_id AS occ_key, name, is_active
+    FROM occasions WHERE user_id IS NULL OR user_id = %(user_id)s
+    UNION ALL
+    SELECT 0, 'Unclassified', NULL::boolean
+)
+SELECT v.occ_key AS occasion_id, v.name AS occasion,
+       v.is_active, COALESCE(c.outfit_count, 0) AS outfit_count,
+       ROUND(COALESCE(c.favorite_ratio, 0), 4) AS favorite_ratio,
+       COALESCE(c.wears, 0) AS wears,
+       ROUND(c.avg_cost_per_wear, 2) AS avg_cost_per_wear,
+       RANK() OVER (ORDER BY COALESCE(c.wears, 0) DESC) AS wear_rank
+FROM visible_occasions v
+LEFT JOIN combined c USING (occ_key)
+ORDER BY wear_rank, LOWER(v.name), v.occ_key
+"""
+
+DAILY_WEAR_HISTORY_SQL = """
+WITH history AS (
+    SELECT w.wear_id, o.outfit_id, o.title, o.is_archived,
+           w.worn_date, COALESCE(oc.name, 'Unclassified') AS occasion,
+           w.notes,
+           LAG(w.worn_date) OVER (
+               PARTITION BY w.outfit_id ORDER BY w.worn_date
+           ) AS previous_worn_date
+    FROM wear_logs w
+    JOIN outfits o USING (outfit_id)
+    LEFT JOIN occasions oc ON oc.occasion_id = w.occasion_id
+    WHERE o.user_id = %(user_id)s
+)
+SELECT *, worn_date - previous_worn_date AS gap_days
+FROM history
+ORDER BY worn_date DESC, outfit_id
+"""
+
+MONTHLY_WEAR_SUMMARY_SQL = """
+WITH history AS (
+    SELECT o.outfit_id, o.title, w.worn_date,
+           w.worn_date - LAG(w.worn_date) OVER (
+               PARTITION BY w.outfit_id ORDER BY w.worn_date
+           ) AS gap_days
+    FROM wear_logs w JOIN outfits o USING (outfit_id)
+    WHERE o.user_id = %(user_id)s
+)
+SELECT outfit_id, title, date_trunc('month', worn_date)::date AS month,
+       COUNT(*) AS wears,
+       ROUND(AVG(gap_days), 2) AS avg_gap_days,
+       MAX(gap_days) AS longest_gap_days
+FROM history
+GROUP BY outfit_id, title, date_trunc('month', worn_date)::date
+ORDER BY month DESC, outfit_id
+"""
 
 
 @bp.get("/")
@@ -130,19 +221,10 @@ def _problem(status, message):
     return render_template("occasions/problem.html", message=message), status
 
 
-def _analysis_sql(filename):
-    return (QUERIES / filename).read_text(encoding="utf-8").replace("user_id = 2", "user_id = %(user_id)s")
-
-
-def _wear_history(user_id):
-    statements = _analysis_sql("cq10_wear_history.sql").split(";")
-    return [query(statement, {"user_id": user_id}) for statement in statements if statement.strip()]
-
-
 @bp.get("/analytics")
 @login_required
 def analytics():
-    rows = query(_analysis_sql("cq05_occasion_analysis.sql"), {"user_id": g.user["user_id"]})
+    rows = query(OCCASION_ANALYSIS_SQL, {"user_id": g.user["user_id"]})
     return render_template("occasions/analytics.html", rows=rows)
 
 
@@ -154,7 +236,9 @@ def wears():
         SELECT outfit_id, title FROM outfits
         WHERE user_id = %s AND is_saved AND NOT is_archived ORDER BY LOWER(title), outfit_id
     """, (user_id,))
-    history, monthly = _wear_history(user_id)
+    params = {"user_id": user_id}
+    history = query(DAILY_WEAR_HISTORY_SQL, params)
+    monthly = query(MONTHLY_WEAR_SUMMARY_SQL, params)
     today = query("SELECT user_today(%s) AS today",
                   (user_id,), one=True)["today"]
     return render_template("occasions/wears.html", outfits=outfits, history=history,
