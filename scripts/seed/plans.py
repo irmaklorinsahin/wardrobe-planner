@@ -88,5 +88,46 @@ def seed_plans(ctx):
 
 def seed_usage_logs(ctx):
     """Phase 1: one usage row per garment of every generated wear."""
-    # TODO (Zeynep): SELECT the new wears with their outfit garments, then insert_many
-    return {}
+
+    user_ids = [
+        user.user_id
+        for user in ctx.regular_users()
+    ]
+
+    if not user_ids:
+        return {"item_usage_logs": 0}
+
+    wears = fetch_rows(ctx.cur, """
+        SELECT
+            oi.item_id,
+            w.wear_id,
+            w.worn_date
+        FROM wear_logs AS w
+        JOIN outfits AS o
+            ON w.outfit_id = o.outfit_id
+        JOIN outfit_items AS oi
+            ON w.outfit_id = oi.outfit_id
+        WHERE o.user_id = ANY(%s)
+        ORDER BY w.wear_id, oi.item_id
+    """, (user_ids,))
+
+    wash_cutoff = ctx.today - timedelta(days=7)
+
+    rows = [
+        (
+            item_id,
+            wear_id,
+            worn_date,
+            worn_date < wash_cutoff
+        )
+        for item_id, wear_id, worn_date in wears
+    ]
+
+    insert_many(
+        ctx.cur,
+        "item_usage_logs",
+        ("item_id", "wear_id", "worn_date", "is_washed"),
+        rows
+    )
+
+    return {"item_usage_logs": len(rows)}
