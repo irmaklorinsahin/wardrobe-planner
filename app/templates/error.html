@@ -6,6 +6,8 @@
   <p>Please <a href="{{ url_for('auth.login') }}">log in</a> to see this page.</p>
 {% elif error.code == 403 %}
   <p>You do not have permission to see this page.</p>
+{% elif error.code == 409 and error.description == error.__class__.description %}
+  <p>This change conflicts with data that already exists, so nothing was saved.</p>
 {% else %}
   <p>{{ error.description }}</p>
 {% endif %}

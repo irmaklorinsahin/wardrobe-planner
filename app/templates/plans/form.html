@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Add plan{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Add plan</h2>
+
+<form method="post" class="card card-body">
+
+    {{ csrf_field() }}
+
+    <div class="mb-3">
+        <label class="form-label">Outfit</label>
+
+        <select name="outfit_id" class="form-select" required>
+
+            <option value="">Select an outfit</option>
+
+            {% for outfit in outfits %}
+
+                <option value="{{ outfit.outfit_id }}"
+                    {% if form.outfit_id == outfit.outfit_id|string %}
+                        selected
+                    {% endif %}>
+
+                    {{ outfit.title }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        {% if problems.get("outfit_id") %}
+            <div class="text-danger">
+                {{ problems.outfit_id }}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Planned date</label>
+
+        <input type="date"
+               name="planned_date"
+               value="{{ form.planned_date }}"
+               min="{{ today }}"
+               class="form-control"
+               required>
+
+        {% if problems.get("planned_date") %}
+            <div class="text-danger">
+                {{ problems.planned_date }}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Notes</label>
+
+        <textarea name="notes"
+                  class="form-control"
+                  maxlength="255"
+                  rows="3">{{ form.notes }}</textarea>
+
+        {% if problems.get("notes") %}
+            <div class="text-danger">
+                {{ problems.notes }}
+            </div>
+        {% endif %}
+    </div>
+
+    <div>
+        <button class="btn btn-dark">Save plan</button>
+
+        <a href="{{ url_for('plans.index') }}"
+           class="btn btn-outline-secondary">
+            Cancel
+        </a>
+    </div>
+
+</form>
+
+{% endblock %}

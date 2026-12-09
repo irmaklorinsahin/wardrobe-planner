@@ -88,6 +88,7 @@ def check_csrf():
 @bp.app_errorhandler(401)
 @bp.app_errorhandler(403)
 @bp.app_errorhandler(404)
+@bp.app_errorhandler(409)
 def error_page(error):
     return render_template("error.html", error=error), error.code
 
@@ -109,6 +110,13 @@ def browser_timezone():
 
 # --- Register, login, logout -------------------------------------------------
 
+def email_problem(email):
+    """Message for an invalid e-mail address, or None. Also used by the account page."""
+    if "@" not in email or "." not in email.rsplit("@", 1)[-1] or len(email) > 254:
+        return "Enter a valid e-mail address."
+    return None
+
+
 @bp.route("/register", methods=["GET", "POST"])
 def register():
     if g.user:
@@ -122,8 +130,8 @@ def register():
 
         if not 3 <= len(username) <= 30:
             problems["username"] = "Username must be 3-30 characters."
-        if "@" not in email or "." not in email.rsplit("@", 1)[-1] or len(email) > 254:
-            problems["email"] = "Enter a valid e-mail address."
+        if email_problem(email):
+            problems["email"] = email_problem(email)
         if len(password) < 8:
             problems["password"] = "Password must be at least 8 characters."
         elif password != request.form.get("confirm", ""):

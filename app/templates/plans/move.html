@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Move plan{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Move plan</h2>
+
+<form method="post" class="card card-body">
+
+    {{ csrf_field() }}
+
+    <p><strong>Outfit:</strong> {{ plan.title }}</p>
+
+    <p><strong>Current date:</strong> {{ plan.planned_date }}</p>
+
+    <div class="mb-3">
+
+        <label class="form-label">New date</label>
+
+        <input type="date"
+               name="planned_date"
+               value="{{ form_date }}"
+               min="{{ today }}"
+               class="form-control"
+               required>
+
+        {% if problems.get("planned_date") %}
+            <div class="text-danger">
+                {{ problems.planned_date }}
+            </div>
+        {% endif %}
+
+    </div>
+
+    <div>
+        <button class="btn btn-dark">Move plan</button>
+
+        <a href="{{ url_for('plans.index') }}"
+           class="btn btn-outline-secondary">
+            Back
+        </a>
+    </div>
+
+</form>
+
+{% endblock %}

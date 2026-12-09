@@ -1,22 +1,271 @@
-"""Occasions and outfit wears (FR-13, FR-14, FR-15)   [Dilem Başhan]
+"""Occasion management, outfit wears and analytics (FR-13–FR-15)."""
+from datetime import date
+from pathlib import Path
 
-Pages for occasions (global ones Admin-only) and wear_logs. Recording a wear writes
-one wear_logs row and one item_usage_logs row per garment in one transaction().
-Every query on private data filters by g.user["user_id"] (or joins to a table
-that does) so a user can never see another user's rows; use abort(403) when an
-id in the URL belongs to someone else. Templates go in app/templates/occasions/.
-"""
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for  # noqa: F401
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from psycopg2 import Error, errors
 
-from .auth import admin_required, login_required  # noqa: F401
-from .db import execute, query, transaction  # noqa: F401
+from . import plans
+from .auth import admin_required, login_required
+from .db import query, transaction
 
 bp = Blueprint("occasions", __name__, url_prefix="/occasions")
+QUERIES = Path(__file__).resolve().parents[1] / "database" / "queries"
 
 
-@bp.route("/")
+@bp.get("/")
 @login_required
 def index():
-    # TODO (Dilem): replace this placeholder with your first page.
-    # Keep the function name index(): the menu in base.html links to occasions.index.
-    return render_template("todo.html", title="Occasions", owner="Dilem Başhan", frs="FR-13, FR-14, FR-15")
+    rows = query("""
+        SELECT * FROM occasions WHERE user_id IS NULL OR user_id = %s
+        ORDER BY user_id NULLS FIRST, LOWER(name), occasion_id
+    """, (g.user["user_id"],))
+    return render_template("occasions/index.html", occasions=rows, global_only=False)
+
+
+@bp.get("/global")
+@admin_required
+def global_index():
+    rows = query("SELECT * FROM occasions WHERE user_id IS NULL ORDER BY LOWER(name)")
+    return render_template("occasions/index.html", occasions=rows, global_only=True)
+
+
+def _check_owner(row):
+    if row is None:
+        abort(404)
+    if row["user_id"] is None:
+        if g.user["role"] != "admin":
+            abort(403)
+    elif row["user_id"] != g.user["user_id"]:
+        abort(403)
+
+
+def _occasion_form(occasion_id=None, global_scope=False):
+    if occasion_id is None:
+        row = {"user_id": None if global_scope else g.user["user_id"],
+               "name": "", "description": ""}
+    else:
+        row = query("SELECT * FROM occasions WHERE occasion_id = %s", (occasion_id,), one=True)
+        _check_owner(row)
+    owner = row["user_id"]
+    destination = "occasions.global_index" if owner is None else "occasions.index"
+    if request.method == "GET":
+        return render_template("occasions/form.html", row=row, destination=destination)
+
+    name = request.form.get("name", "").strip()
+    description = request.form.get("description", "").strip()
+    row = dict(row, name=name, description=description)
+    if not name or len(name) > 40 or len(description) > 255:
+        flash("Enter a name of 1–40 characters and a description of at most 255 characters.", "danger")
+        return render_template("occasions/form.html", row=row, destination=destination), 400
+
+    try:
+        with transaction() as cur:
+            # Global and personal names use different indexes. Serialize the
+            # cross-scope check with all other writes to the occasions table.
+            cur.execute("LOCK TABLE occasions IN SHARE ROW EXCLUSIVE MODE")
+            if occasion_id is not None:
+                cur.execute("SELECT * FROM occasions WHERE occasion_id = %s", (occasion_id,))
+                _check_owner(cur.fetchone())
+            cur.execute("""
+                SELECT 1 FROM occasions
+                WHERE LOWER(name) = LOWER(%s) AND occasion_id IS DISTINCT FROM %s
+                  AND (%s::integer IS NULL OR user_id IS NULL OR user_id = %s)
+                LIMIT 1
+            """, (name, occasion_id, owner, owner))
+            if cur.fetchone():
+                raise errors.UniqueViolation()
+            if occasion_id is None:
+                cur.execute("INSERT INTO occasions (user_id, name, description) VALUES (%s, %s, %s)",
+                            (owner, name, description or None))
+            else:
+                cur.execute("UPDATE occasions SET name = %s, description = %s WHERE occasion_id = %s",
+                            (name, description or None, occasion_id))
+    except errors.UniqueViolation:
+        flash("That occasion name is already in use.", "danger")
+        return render_template("occasions/form.html", row=row, destination=destination), 409
+
+    flash("Occasion saved.", "success")
+    return redirect(url_for(destination))
+
+
+@bp.route("/add", methods=["GET", "POST"])
+@login_required
+def add():
+    return _occasion_form()
+
+
+@bp.route("/global/add", methods=["GET", "POST"])
+@admin_required
+def add_global():
+    return _occasion_form(global_scope=True)
+
+
+@bp.route("/<int:occasion_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit(occasion_id):
+    return _occasion_form(occasion_id)
+
+
+@bp.post("/<int:occasion_id>/<any(deactivate,reactivate,delete):action>")
+@login_required
+def change(occasion_id, action):
+    try:
+        with transaction() as cur:
+            cur.execute("SELECT user_id FROM occasions WHERE occasion_id = %s FOR UPDATE", (occasion_id,))
+            row = cur.fetchone()
+            _check_owner(row)
+            if action == "delete":
+                cur.execute("DELETE FROM occasions WHERE occasion_id = %s", (occasion_id,))
+            else:
+                cur.execute("UPDATE occasions SET is_active = %s WHERE occasion_id = %s",
+                            (action == "reactivate", occasion_id))
+    except errors.ForeignKeyViolation:
+        return _problem(409, "This occasion is in use. Deactivate it to preserve its history.")
+    flash("Occasion updated.", "success")
+    return redirect(url_for("occasions.global_index" if row["user_id"] is None else "occasions.index"))
+
+
+def _problem(status, message):
+    return render_template("occasions/problem.html", message=message), status
+
+
+def _analysis_sql(filename):
+    return (QUERIES / filename).read_text(encoding="utf-8").replace("user_id = 2", "user_id = %(user_id)s")
+
+
+def _wear_history(user_id):
+    statements = _analysis_sql("cq10_wear_history.sql").split(";")
+    return [query(statement, {"user_id": user_id}) for statement in statements if statement.strip()]
+
+
+@bp.get("/analytics")
+@login_required
+def analytics():
+    rows = query(_analysis_sql("cq05_occasion_analysis.sql"), {"user_id": g.user["user_id"]})
+    return render_template("occasions/analytics.html", rows=rows)
+
+
+@bp.get("/wears")
+@login_required
+def wears():
+    user_id = g.user["user_id"]
+    outfits = query("""
+        SELECT outfit_id, title FROM outfits
+        WHERE user_id = %s AND is_saved AND NOT is_archived ORDER BY LOWER(title), outfit_id
+    """, (user_id,))
+    history, monthly = _wear_history(user_id)
+    today = query("SELECT user_today(%s) AS today",
+                  (user_id,), one=True)["today"]
+    return render_template("occasions/wears.html", outfits=outfits, history=history,
+                           monthly=monthly, today=today,
+                           can_record=callable(getattr(plans, "create_usage_logs_for_wear", None)))
+
+
+class WearProblem(Exception):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+@bp.post("/wears")
+@login_required
+def record_wear():
+    outfit_id = request.form.get("outfit_id", type=int)
+    notes = request.form.get("notes", "").strip()
+    try:
+        worn_date = date.fromisoformat(request.form.get("worn_date", ""))
+    except ValueError:
+        return _problem(400, "Choose a valid wear date.")
+    if outfit_id is None or len(notes) > 255:
+        return _problem(400, "Choose an outfit and enter at most 255 characters of notes.")
+
+    user_id = g.user["user_id"]
+    try:
+        with transaction() as cur:
+            cur.execute("""
+                SELECT o.*, user_today(u.user_id) AS today,
+                       (u.created_at AT TIME ZONE 'Europe/Istanbul')::date AS registered
+                FROM outfits o JOIN users u USING (user_id)
+                WHERE o.outfit_id = %s FOR UPDATE OF o
+            """, (outfit_id,))
+            outfit = cur.fetchone()
+            if outfit is None:
+                abort(404)
+            if outfit["user_id"] != user_id:
+                abort(403)
+            if not outfit["is_saved"] or outfit["is_archived"]:
+                raise WearProblem(409, "Choose a saved, unarchived outfit.")
+            if not outfit["registered"] <= worn_date <= outfit["today"]:
+                raise WearProblem(400, "The wear date must be between your registration date and today.")
+            cur.execute("""
+                SELECT c.item_id, c.user_id, c.is_active, c.purchase_date
+                FROM outfit_items oi JOIN clothing_items c USING (item_id)
+                WHERE oi.outfit_id = %s ORDER BY c.item_id FOR UPDATE OF c
+            """, (outfit_id,))
+            garments = cur.fetchall()
+            if len(garments) < 2 or any(
+                item["user_id"] != user_id or not item["is_active"] for item in garments
+            ):
+                raise WearProblem(409, "The outfit needs at least two active garments from your wardrobe.")
+            if any(item["purchase_date"] and item["purchase_date"] > worn_date for item in garments):
+                raise WearProblem(400, "The wear date cannot be before a garment purchase.")
+            outfit_items = [item["item_id"] for item in garments]
+            cur.execute("""
+                SELECT 1 FROM wear_logs WHERE outfit_id = %s AND worn_date = %s
+                UNION ALL
+                SELECT 1 FROM item_usage_logs WHERE item_id = ANY(%s) AND worn_date = %s
+                LIMIT 1
+            """, (outfit_id, worn_date, outfit_items, worn_date))
+            if cur.fetchone():
+                raise WearProblem(409, "This outfit or one of its garments was already worn that day.")
+            writer = getattr(plans, "create_usage_logs_for_wear", None)
+            if not callable(writer):
+                raise WearProblem(503, "Wear recording is waiting for the garment usage integration.")
+            cur.execute("""
+                INSERT INTO wear_logs (outfit_id, occasion_id, worn_date, notes)
+                VALUES (%s, %s, %s, %s) RETURNING wear_id
+            """, (outfit_id, outfit["occasion_id"], worn_date, notes or None))
+            wear_id = cur.fetchone()["wear_id"]
+            writer(cur, wear_id)
+            cur.execute("SELECT item_id, worn_date FROM item_usage_logs WHERE wear_id = %s ORDER BY item_id",
+                        (wear_id,))
+            if [(row["item_id"], row["worn_date"]) for row in cur.fetchall()] != [
+                (item_id, worn_date) for item_id in outfit_items
+            ]:
+                raise WearProblem(409, "The generated usage records do not match the outfit.")
+    except errors.UniqueViolation:
+        return _problem(409, "This outfit or one of its garments was already worn that day.")
+    except Error as error:
+        if error.pgcode == "WP409":
+            return _problem(409, "A garment usage conflict prevented this wear from being saved.")
+        raise
+    except WearProblem as error:
+        return _problem(error.status, str(error))
+
+    flash("Wear recorded.", "success")
+    return redirect(url_for("occasions.wears"))
+
+
+@bp.post("/wears/<int:wear_id>/<any(notes,delete):action>")
+@login_required
+def change_wear(wear_id, action):
+    notes = request.form.get("notes", "").strip()
+    if action == "notes" and len(notes) > 255:
+        return _problem(400, "Enter at most 255 characters of notes.")
+    with transaction() as cur:
+        cur.execute("""
+            SELECT o.user_id FROM wear_logs w JOIN outfits o USING (outfit_id)
+            WHERE w.wear_id = %s FOR UPDATE OF w
+        """, (wear_id,))
+        row = cur.fetchone()
+        if row is None:
+            abort(404)
+        if row["user_id"] != g.user["user_id"]:
+            abort(403)
+        if action == "delete":
+            cur.execute("DELETE FROM wear_logs WHERE wear_id = %s", (wear_id,))
+        else:
+            cur.execute("UPDATE wear_logs SET notes = %s WHERE wear_id = %s", (notes or None, wear_id))
+    flash("Wear updated.", "success")
+    return redirect(url_for("occasions.wears"))
