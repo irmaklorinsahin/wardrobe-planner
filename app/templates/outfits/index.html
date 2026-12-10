@@ -1,0 +1,97 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Outfits{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">My Outfits</h1>
+
+<form method="get"
+      action="{{ url_for('outfits.index') }}"
+      class="row g-3 mb-4">
+
+    <div class="col-12 col-md-5">
+        <label for="occasion_id" class="form-label">Occasion</label>
+        <select name="occasion_id" id="occasion_id" class="form-select">
+            <option value="">All occasions</option>
+
+            {% for occasion in occasions %}
+            <option value="{{ occasion.occasion_id }}"
+                {% if occasion_id == occasion.occasion_id %}selected{% endif %}>
+                {{ occasion.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label for="view" class="form-label">Status</label>
+        <select name="view" id="view" class="form-select">
+            <option value="all" {% if view == 'all' %}selected{% endif %}>All</option>
+            <option value="saved" {% if view == 'saved' %}selected{% endif %}>Saved</option>
+            <option value="draft" {% if view == 'draft' %}selected{% endif %}>Draft</option>
+            <option value="favorite" {% if view == 'favorite' %}selected{% endif %}>Favorite</option>
+        </select>
+    </div>
+
+    <div class="col-12 col-md-3 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-dark">Filter</button>
+        <a href="{{ url_for('outfits.index') }}"
+           class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+<p class="text-muted">{{ outfits|length }} outfit(s) found.</p>
+
+<div class="row g-3">
+    {% for outfit in outfits %}
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+
+                <h5 class="card-title">{{ outfit.title }}</h5>
+
+                <p class="text-muted mb-2">
+                    {{ outfit.occasion_name or 'No occasion' }}
+                </p>
+
+                <p>{{ outfit.garment_count }} garment(s)</p>
+
+                {% if outfit.is_saved %}
+                    <span class="badge text-bg-success">Saved</span>
+                {% else %}
+                    <span class="badge text-bg-secondary">Draft</span>
+                {% endif %}
+
+                {% if outfit.is_favorite %}
+                    <span class="badge text-bg-warning">Favorite</span>
+                {% endif %}
+
+                {% if outfit.is_archived %}
+                    <span class="badge text-bg-dark">Archived</span>
+                {% endif %}
+
+                {% if outfit.description %}
+                    <p class="mt-3">{{ outfit.description }}</p>
+                {% endif %}
+
+            </div>
+
+            <div class="card-footer bg-white">
+                <a href="{{ url_for('outfits.detail', outfit_id=outfit.outfit_id) }}"
+                   class="btn btn-outline-dark w-100">
+                    View details
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            No outfits found.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
