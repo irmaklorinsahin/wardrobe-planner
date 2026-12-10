@@ -132,13 +132,121 @@ def seed_outfits(ctx):
     }
 
 
+
 def set_drafts_and_favourites(ctx):
-    """Phase 2: drafts (only outfits with no plan and no wear) and favourites."""
-    # TODO (Hiranur)
-    return {}
+    """Phase 2: drafts and favourites."""
+    cur, rng = ctx.cur, ctx.rng
+
+    # Find saved outfits without plans or wear history.
+    eligible = fetch_rows(cur, """
+        SELECT o.outfit_id
+        FROM outfits o
+        WHERE o.is_saved = TRUE
+          AND o.is_archived = FALSE
+          AND NOT EXISTS (
+              SELECT 1
+              FROM wardrobe_plans wp
+              WHERE wp.outfit_id = o.outfit_id
+          )
+          AND NOT EXISTS (
+              SELECT 1
+              FROM wear_logs wl
+              WHERE wl.outfit_id = o.outfit_id
+          )
+        ORDER BY o.outfit_id
+    """)
+
+    cur.execute("SELECT COUNT(*) FROM outfits")
+    total_outfits = cur.fetchone()[0]
+
+    # Convert approximately 10% of all outfits into drafts.
+    draft_count = min(
+        round(total_outfits * 0.10),
+        len(eligible)
+    )
+
+    draft_ids = rng.sample(
+        [row[0] for row in eligible],
+        draft_count
+    )
+
+    cur.execute("""
+        UPDATE outfits
+        SET is_saved = FALSE,
+            is_favorite = FALSE
+        WHERE outfit_id = ANY(%s)
+    """, (draft_ids,))
+
+    # Find saved, non-archived outfits.
+    saved = fetch_rows(cur, """
+        SELECT outfit_id
+        FROM outfits
+        WHERE is_saved = TRUE
+          AND is_archived = FALSE
+        ORDER BY outfit_id
+    """)
+
+    # Mark approximately 25% of saved outfits as favourites.
+    favourite_count = round(len(saved) * 0.25)
+
+    favourite_ids = rng.sample(
+        [row[0] for row in saved],
+        favourite_count
+    )
+
+    cur.execute("""
+        UPDATE outfits
+        SET is_favorite = FALSE
+    """)
+
+    cur.execute("""
+        UPDATE outfits
+        SET is_favorite = TRUE
+        WHERE outfit_id = ANY(%s)
+    """, (favourite_ids,))
+
+    return {
+        "drafts": len(draft_ids),
+        "favourites": len(favourite_ids),
+    }
 
 
 def archive_outfits(ctx):
-    """Phase 3: archive a few outfits that have wear history (set is_favorite = FALSE too)."""
-    # TODO (Hiranur)
-    return {}
+    """Phase 3: archive outfits with wear history."""
+    cur, rng = ctx.cur, ctx.rng
+
+    eligible = fetch_rows(cur, """
+        SELECT o.outfit_id
+        FROM outfits o
+        WHERE o.is_saved = TRUE
+          AND o.is_archived = FALSE
+          AND EXISTS (
+              SELECT 1
+              FROM wear_logs wl
+              WHERE wl.outfit_id = o.outfit_id
+          )
+        ORDER BY o.outfit_id
+    """)
+
+    # Archive approximately 5% of eligible outfits.
+    archive_count = round(len(eligible) * 0.05)
+
+    if eligible:
+        archive_count = max(1, archive_count)
+
+    archived_ids = rng.sample(
+        [row[0] for row in eligible],
+        archive_count
+    )
+
+    cur.execute("""
+        UPDATE outfits
+        SET is_archived = TRUE,
+            is_favorite = FALSE
+        WHERE outfit_id = ANY(%s)
+    """, (archived_ids,))
+
+    return {
+        "archived": len(archived_ids),
+    }
+
