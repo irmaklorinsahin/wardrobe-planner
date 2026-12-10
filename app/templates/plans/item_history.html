@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Wear history{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-3">Wear history</h2>
+
+<h4>{{ item.name }}</h4>
+
+<p class="text-muted">
+    Total wears: {{ logs | length }}
+</p>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Worn date</th>
+                <th>Outfit</th>
+                <th>Laundry status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for log in logs %}
+                <tr>
+                    <td>{{ log.worn_date }}</td>
+                    <td>{{ log.outfit_title }}</td>
+
+                    <td>
+                        {% if log.is_washed %}
+                            <span class="badge bg-success">
+                                Washed
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger">
+                                Unwashed
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted">
+                        This garment has not been worn yet.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<a href="{{ url_for('plans.laundry') }}"
+   class="btn btn-outline-secondary">
+    Back to laundry
+</a>
+
+{% endblock %}
