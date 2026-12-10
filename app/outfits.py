@@ -297,3 +297,175 @@ def outfit_form(outfit_id=None):
         occasions=occasions,
         error=error,
     )
+
+
+
+@bp.route("/<int:outfit_id>/action", methods=["POST"])
+@login_required
+def outfit_action(outfit_id):
+    user_id = g.user["user_id"]
+    action = request.form.get("action")
+    deleted = False
+
+    try:
+        with transaction() as cur:
+            cur.execute("""
+                SELECT *
+                FROM outfits
+                WHERE outfit_id = %s AND user_id = %s
+                FOR UPDATE
+            """, (outfit_id, user_id))
+
+            outfit = cur.fetchone()
+
+            if outfit is None:
+                abort(403)
+
+            if outfit["is_archived"]:
+                raise ValueError("This outfit is archived.")
+
+            if action == "save":
+                cur.execute("""
+                    UPDATE outfits
+                    SET is_saved = TRUE
+                    WHERE outfit_id = %s
+                """, (outfit_id,))
+
+                message = "Outfit saved successfully."
+
+            elif action == "unsave":
+                cur.execute("""
+                    DELETE FROM wardrobe_plans
+                    WHERE outfit_id = %s
+                      AND planned_date >= user_today(%s)
+                """, (outfit_id, user_id))
+
+                cur.execute("""
+                    UPDATE outfits
+                    SET is_saved = FALSE,
+                        is_favorite = FALSE
+                    WHERE outfit_id = %s
+                """, (outfit_id,))
+
+                message = "Outfit moved to drafts."
+
+            elif action == "favorite":
+                if not outfit["is_saved"]:
+                    raise ValueError(
+                        "Save the outfit before adding it to favourites."
+                    )
+
+                cur.execute("""
+                    UPDATE outfits
+                    SET is_favorite = TRUE
+                    WHERE outfit_id = %s
+                """, (outfit_id,))
+
+                message = "Outfit added to favourites."
+
+            elif action == "unfavorite":
+                cur.execute("""
+                    UPDATE outfits
+                    SET is_favorite = FALSE
+                    WHERE outfit_id = %s
+                """, (outfit_id,))
+
+                message = "Outfit removed from favourites."
+
+            elif action == "delete":
+                cur.execute("""
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM wear_logs
+                        WHERE outfit_id = %s
+                    ) AS has_history
+                """, (outfit_id,))
+
+                has_history = cur.fetchone()["has_history"]
+
+                if has_history:
+                    cur.execute("""
+                        DELETE FROM wardrobe_plans
+                        WHERE outfit_id = %s
+                          AND planned_date >= user_today(%s)
+                    """, (outfit_id, user_id))
+
+                    cur.execute("""
+                        UPDATE outfits
+                        SET is_archived = TRUE,
+                            is_favorite = FALSE
+                        WHERE outfit_id = %s
+                    """, (outfit_id,))
+
+                    message = (
+                        "Outfit archived because it has wear history."
+                    )
+
+                else:
+                    cur.execute("""
+                        DELETE FROM outfits
+                        WHERE outfit_id = %s
+                          AND user_id = %s
+                    """, (outfit_id, user_id))
+
+                    deleted = True
+                    message = "Outfit deleted successfully."
+
+            else:
+                abort(400)
+
+        flash(message, "success")
+
+    except ValueError as exc:
+        flash(str(exc), "danger")
+
+    except psycopg2.Error:
+        deleted = False
+        flash(
+            "The operation failed. No changes were saved.",
+            "danger"
+        )
+
+    if deleted:
+        return redirect(url_for("outfits.index"))
+
+    return redirect(url_for(
+        "outfits.detail",
+        outfit_id=outfit_id
+    ))
+
+
+@bp.route("/report")
+@login_required
+def report():
+    user_id = g.user["user_id"]
+
+    garments = query("""
+        SELECT
+            ci.item_id,
+            ci.name,
+            COUNT(DISTINCT o.outfit_id) AS outfit_count,
+            COUNT(DISTINCT oc.occasion_id) AS occasion_count,
+            DENSE_RANK() OVER (
+                ORDER BY COUNT(DISTINCT o.outfit_id) DESC
+            ) AS versatility_rank
+        FROM outfit_items oi
+        JOIN outfits o
+            ON o.outfit_id = oi.outfit_id
+        JOIN clothing_items ci
+            ON ci.item_id = oi.item_id
+        LEFT JOIN occasions oc
+            ON oc.occasion_id = o.occasion_id
+        WHERE o.user_id = %s
+          AND ci.user_id = %s
+          AND o.is_saved = TRUE
+          AND o.is_archived = FALSE
+        GROUP BY ci.item_id, ci.name
+        HAVING COUNT(DISTINCT o.outfit_id) >= 2
+        ORDER BY versatility_rank, ci.name
+    """, (user_id, user_id))
+
+    return render_template(
+        "outfits/report.html",
+        garments=garments
+    )
