@@ -482,3 +482,225 @@ def item_history(item_id):
         item=item,
         logs=logs
     )
+
+# FR-12: CQ-04 Cost per wear and underused garments
+
+COST_PER_WEAR_SQL = """
+    WITH params AS (
+        SELECT
+            %s::integer AS user_id,
+            %s::date AS today,
+            %s::boolean AS only_underused,
+            %s::boolean AS include_inactive
+    ),
+
+    recent_wears AS (
+        SELECT
+            l.item_id,
+            COUNT(*) AS recent_count
+        FROM item_usage_logs AS l
+        JOIN clothing_items AS c
+            ON l.item_id = c.item_id
+        CROSS JOIN params AS prm
+        WHERE c.user_id = prm.user_id
+            AND l.worn_date >= prm.today - 90
+        GROUP BY l.item_id
+    ),
+
+    lifetime_wears AS (
+        SELECT
+            l.item_id,
+            COUNT(*) AS lifetime_count,
+            MAX(l.worn_date) AS last_worn
+        FROM item_usage_logs AS l
+        JOIN clothing_items AS c
+            ON l.item_id = c.item_id
+        CROSS JOIN params AS prm
+        WHERE c.user_id = prm.user_id
+        GROUP BY l.item_id
+    ),
+
+    garment_stats AS (
+        SELECT
+            c.item_id,
+            c.name,
+            cat.name AS category,
+            c.purchase_price,
+            c.is_active,
+
+            COALESCE(r.recent_count, 0) AS recent_wears,
+            COALESCE(l.lifetime_count, 0) AS lifetime_wears,
+
+            ROUND(
+                c.purchase_price /
+                NULLIF(l.lifetime_count, 0),
+                2
+            ) AS cost_per_wear,
+
+            l.last_worn,
+            prm.today - l.last_worn AS days_since_last_wear,
+
+            CASE
+                WHEN c.is_active
+                    AND COALESCE(r.recent_count, 0) < 2
+                    AND COALESCE(
+                        c.purchase_date,
+                        c.created_at::date
+                    ) <= prm.today - 90
+                THEN TRUE
+                ELSE FALSE
+            END AS is_underused
+
+        FROM clothing_items AS c
+
+        JOIN categories AS cat
+            ON c.category_id = cat.category_id
+
+        LEFT JOIN recent_wears AS r
+            ON c.item_id = r.item_id
+
+        LEFT JOIN lifetime_wears AS l
+            ON c.item_id = l.item_id
+
+        CROSS JOIN params AS prm
+
+        WHERE c.user_id = prm.user_id
+            AND (c.is_active OR prm.include_inactive)
+    )
+
+    SELECT gs.*
+    FROM garment_stats AS gs
+    CROSS JOIN params AS prm
+    WHERE NOT prm.only_underused OR gs.is_underused
+
+    ORDER BY gs.cost_per_wear DESC NULLS LAST,
+             gs.item_id
+"""
+
+# CQ-09: Monthly plan adherence
+
+PLAN_ADHERENCE_SQL = """
+    WITH params AS (
+        SELECT
+            %s::integer AS user_id,
+            %s::date AS today
+    ),
+
+    monthly_plans AS (
+        SELECT
+            date_trunc('month', p.planned_date)::date AS month,
+
+            COUNT(*) AS total_plans,
+
+            COUNT(*) FILTER (
+                WHERE w.wear_id IS NOT NULL
+            ) AS completed_plans
+
+        FROM wardrobe_plans AS p
+
+        JOIN outfits AS o
+            ON p.outfit_id = o.outfit_id
+
+        LEFT JOIN wear_logs AS w
+            ON p.outfit_id = w.outfit_id
+            AND p.planned_date = w.worn_date
+
+        CROSS JOIN params AS prm
+
+        WHERE o.user_id = prm.user_id
+            AND p.planned_date < prm.today
+
+        GROUP BY date_trunc('month', p.planned_date)::date
+    ),
+
+    unplanned_wears AS (
+        SELECT
+            date_trunc('month', w.worn_date)::date AS month,
+            COUNT(*) AS unplanned_count
+
+        FROM wear_logs AS w
+
+        JOIN outfits AS o
+            ON w.outfit_id = o.outfit_id
+
+        CROSS JOIN params AS prm
+
+        WHERE o.user_id = prm.user_id
+
+            AND NOT EXISTS (
+                SELECT 1
+                FROM wardrobe_plans AS p
+                WHERE p.outfit_id = w.outfit_id
+                    AND p.planned_date = w.worn_date
+            )
+
+        GROUP BY date_trunc('month', w.worn_date)::date
+    )
+
+    SELECT
+        COALESCE(m.month, u.month) AS month,
+        COALESCE(m.total_plans, 0) AS total_plans,
+        COALESCE(m.completed_plans, 0) AS completed_plans,
+
+        ROUND(
+            100.0 * m.completed_plans /
+            NULLIF(m.total_plans, 0),
+            2
+        ) AS adherence_percentage,
+
+        COALESCE(u.unplanned_count, 0) AS unplanned_wears
+
+    FROM monthly_plans AS m
+
+    FULL OUTER JOIN unplanned_wears AS u
+        ON m.month = u.month
+
+    ORDER BY month
+"""
+
+@bp.route("/cost-per-wear")
+@login_required
+def cost_per_wear():
+
+    only_underused = (
+        request.args.get("only_underused") == "1"
+    )
+
+    include_inactive = (
+        request.args.get("include_inactive") == "1"
+    )
+
+    rows = query(
+        COST_PER_WEAR_SQL,
+        (
+            g.user["user_id"],
+            _user_today(),
+            only_underused,
+            include_inactive
+        )
+    )
+
+    return render_template(
+        "plans/cost_per_wear.html",
+        rows=rows,
+        only_underused=only_underused,
+        include_inactive=include_inactive
+    )
+
+
+@bp.route("/plan-adherence")
+@login_required
+def plan_adherence():
+
+    rows = query(
+        PLAN_ADHERENCE_SQL,
+        (
+            g.user["user_id"],
+            _user_today()
+        )
+    )
+
+    return render_template(
+        "plans/plan_adherence.html",
+        rows=rows
+    )
