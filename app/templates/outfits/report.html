@@ -1,0 +1,61 @@
+
+{% extends "base.html" %}
+
+{% block title %}Most Versatile Garments{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-3">Most Versatile Garments</h1>
+
+<p class="text-muted">
+    CQ-08: Garments used in at least two saved,
+    non-archived outfits, ranked by outfit count.
+</p>
+
+<a href="{{ url_for('outfits.index') }}"
+   class="btn btn-outline-secondary mb-4">
+    Back to outfits
+</a>
+
+{% if garments %}
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+
+        <table class="table table-striped align-middle mb-0">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Rank</th>
+                    <th>Garment</th>
+                    <th>Outfit Count</th>
+                    <th>Occasion Count</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for garment in garments %}
+                <tr>
+                    <td>{{ garment.versatility_rank }}</td>
+                    <td>{{ garment.name }}</td>
+                    <td>{{ garment.outfit_count }}</td>
+                    <td>{{ garment.occasion_count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+    No garments are currently used in at least two
+    saved, non-archived outfits.
+</div>
+
+{% endif %}
+
+{% endblock %}

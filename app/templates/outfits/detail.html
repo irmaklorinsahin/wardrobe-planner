@@ -14,10 +14,74 @@
     <div class="card-body">
         <h1>{{ outfit.title }}</h1>
 
-        <a href="{{ url_for('outfits.edit', outfit_id=outfit.outfit_id) }}"
-           class="btn btn-outline-dark mb-3">
-           Edit Outfit
-        </a>
+        {% if not outfit.is_archived %}
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+
+            <a href="{{ url_for('outfits.edit', outfit_id=outfit.outfit_id) }}"
+               class="btn btn-outline-dark">
+                Edit Outfit
+            </a>
+
+            <form method="post"
+                  action="{{ url_for('outfits.outfit_action', outfit_id=outfit.outfit_id) }}"
+                  class="d-flex flex-wrap gap-2">
+
+                {{ csrf_field() }}
+
+                {% if outfit.is_saved %}
+
+                <button type="submit"
+                        name="action"
+                        value="unsave"
+                        class="btn btn-outline-secondary">
+                    Unsave
+                </button>
+
+                {% if outfit.is_favorite %}
+
+                <button type="submit"
+                        name="action"
+                        value="unfavorite"
+                        class="btn btn-outline-warning">
+                    Remove Favorite
+                </button>
+
+                {% else %}
+
+                <button type="submit"
+                        name="action"
+                        value="favorite"
+                        class="btn btn-warning">
+                    Add to Favorites
+                </button>
+
+                {% endif %}
+
+                {% else %}
+
+                <button type="submit"
+                        name="action"
+                        value="save"
+                        class="btn btn-success">
+                    Save Outfit
+                </button>
+
+                {% endif %}
+
+                <button type="submit"
+                        name="action"
+                        value="delete"
+                        class="btn btn-outline-danger"
+                        onclick="return confirm('Delete or archive this outfit?');">
+                    Delete / Archive
+                </button>
+
+            </form>
+
+        </div>
+
+        {% endif %}
 
         <p class="text-muted">
             Occasion: {{ outfit.occasion_name or 'No occasion' }}
