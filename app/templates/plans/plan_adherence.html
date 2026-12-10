@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Plan adherence{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-3">Plan Adherence</h2>
+
+<p class="text-muted">
+    Monthly comparison of planned and completed outfits.
+    Only past plans are included in the adherence rate.
+</p>
+
+<div class="table-responsive">
+
+    <table class="table table-bordered table-hover bg-white">
+
+        <thead class="table-light">
+            <tr>
+                <th>Month</th>
+                <th>Total plans</th>
+                <th>Completed</th>
+                <th>Not worn</th>
+                <th>Adherence</th>
+                <th>Unplanned wears</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for row in rows %}
+                <tr>
+                    <td>{{ row.month.strftime('%B %Y') }}</td>
+
+                    <td>{{ row.total_plans }}</td>
+
+                    <td>{{ row.completed_plans }}</td>
+
+                    <td>
+                        {{ row.total_plans - row.completed_plans }}
+                    </td>
+
+                    <td style="min-width: 150px;">
+
+                        {% if row.adherence_percentage is not none %}
+
+                            <div class="progress"
+                                 style="height: 22px;">
+
+                                <div class="progress-bar bg-success"
+                                     style="width: {{ row.adherence_percentage }}%;">
+                                </div>
+
+                            </div>
+
+                            <small>
+                                {{ row.adherence_percentage }}%
+                            </small>
+
+                        {% else %}
+                            N/A
+                        {% endif %}
+
+                    </td>
+
+                    <td>{{ row.unplanned_wears }}</td>
+                </tr>
+
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">
+                        No plan or wear records found.
+                    </td>
+                </tr>
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+</div>
+
+<a href="{{ url_for('plans.index') }}"
+   class="btn btn-outline-secondary">
+    Back to calendar
+</a>
+
+{% endblock %}

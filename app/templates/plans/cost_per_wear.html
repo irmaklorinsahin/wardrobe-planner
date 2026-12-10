@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Cost per wear{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-3">Cost Per Wear</h2>
+
+<p class="text-muted">
+    Analyse garment usage and identify underused garments.
+</p>
+
+<form method="get" class="card card-body mb-4">
+
+    <div class="form-check mb-2">
+        <input class="form-check-input"
+               type="checkbox"
+               name="only_underused"
+               id="only_underused"
+               value="1"
+               {% if only_underused %}checked{% endif %}>
+
+        <label class="form-check-label" for="only_underused">
+            Only underused garments
+        </label>
+    </div>
+
+    <div class="form-check mb-3">
+        <input class="form-check-input"
+               type="checkbox"
+               name="include_inactive"
+               id="include_inactive"
+               value="1"
+               {% if include_inactive %}checked{% endif %}>
+
+        <label class="form-check-label" for="include_inactive">
+            Include archived garments
+        </label>
+    </div>
+
+    <div>
+        <button class="btn btn-dark">Apply filters</button>
+
+        <a href="{{ url_for('plans.cost_per_wear') }}"
+           class="btn btn-outline-secondary">
+            Reset
+        </a>
+    </div>
+
+</form>
+
+<p class="text-muted">
+    Underused: owned for at least 90 days and worn
+    fewer than twice in the last 90 days.
+</p>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover bg-white">
+
+        <thead class="table-light">
+            <tr>
+                <th>Garment</th>
+                <th>Category</th>
+                <th>Purchase price</th>
+                <th>Last 90 days</th>
+                <th>Total wears</th>
+                <th>Cost per wear</th>
+                <th>Last worn</th>
+                <th>Usage status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('plans.item_history', item_id=row.item_id) }}">
+                            {{ row.name }}
+                        </a>
+                    </td>
+
+                    <td>{{ row.category }}</td>
+
+                    <td>
+                        {{ row.purchase_price if row.purchase_price is not none else 'N/A' }}
+                    </td>
+
+                    <td>{{ row.recent_wears }}</td>
+
+                    <td>{{ row.lifetime_wears }}</td>
+
+                    <td>
+                        <strong>
+                            {{ row.cost_per_wear if row.cost_per_wear is not none else 'N/A' }}
+                        </strong>
+                    </td>
+
+                    <td>{{ row.last_worn or 'Never' }}</td>
+
+                    <td>
+                        {% if not row.is_active %}
+                            <span class="badge bg-secondary">
+                                Archived
+                            </span>
+                        {% elif row.is_underused %}
+                            <span class="badge bg-warning text-dark">
+                                Underused
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success">
+                                Active
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+            {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">
+                        No garments found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+
+    </table>
+</div>
+
+<a href="{{ url_for('plans.index') }}"
+   class="btn btn-outline-secondary">
+    Back to calendar
+</a>
+
+{% endblock %}
