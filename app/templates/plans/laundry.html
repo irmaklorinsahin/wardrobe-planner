@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Laundry{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Laundry</h2>
+
+<div class="btn-group mb-4">
+    {% for value, label in [
+        ('all', 'All'),
+        ('unwashed', 'Unwashed'),
+        ('washed', 'Washed')
+    ] %}
+        <a href="{{ url_for('plans.laundry', status=value) }}"
+           class="btn {{ 'btn-dark' if status == value else 'btn-outline-dark' }}">
+            {{ label }}
+        </a>
+    {% endfor %}
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Garment</th>
+                <th>Worn date</th>
+                <th>Status</th>
+                <th>Action</th>
+                <th>History</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for log in logs %}
+                <tr>
+                    <td>{{ log.name }}</td>
+                    <td>{{ log.worn_date }}</td>
+
+                    <td>
+                        {% if log.is_washed %}
+                            <span class="badge bg-success">
+                                Washed
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger">
+                                Unwashed
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form method="post"
+                              action="{{ url_for('plans.update_washed', log_id=log.log_id) }}">
+
+                            {{ csrf_field() }}
+
+                            <input type="hidden"
+                                   name="is_washed"
+                                   value="{{ 'false' if log.is_washed else 'true' }}">
+
+                            <button class="btn btn-sm btn-outline-dark">
+                                {{ 'Mark unwashed' if log.is_washed else 'Mark washed' }}
+                            </button>
+                        </form>
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for('plans.item_history', item_id=log.item_id) }}"
+                           class="btn btn-sm btn-outline-primary">
+                            Wear history
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        No usage records found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

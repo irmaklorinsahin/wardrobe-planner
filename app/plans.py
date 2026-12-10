@@ -343,3 +343,142 @@ def cancel(plan_id):
     flash("Plan cancelled successfully.", "success")
 
     return redirect(url_for("plans.index", month=month))
+
+# FR-11: Laundry and garment wear history
+
+LAUNDRY_SQL = """
+    SELECT
+        l.log_id,
+        l.item_id,
+        c.name,
+        l.worn_date,
+        l.is_washed
+    FROM item_usage_logs AS l
+    JOIN clothing_items AS c
+        ON l.item_id = c.item_id
+    WHERE c.user_id = %s
+        AND (%s = 'all' OR l.is_washed = %s)
+    ORDER BY l.worn_date DESC, l.log_id DESC
+"""
+
+USAGE_OWNER_SQL = """
+    SELECT c.user_id
+    FROM item_usage_logs AS l
+    JOIN clothing_items AS c
+        ON l.item_id = c.item_id
+    WHERE l.log_id = %s
+    FOR UPDATE OF l, c
+"""
+
+UPDATE_WASHED_SQL = """
+    UPDATE item_usage_logs AS l
+    SET is_washed = %s
+    FROM clothing_items AS c
+    WHERE l.item_id = c.item_id
+        AND l.log_id = %s
+        AND c.user_id = %s
+"""
+
+ITEM_OWNER_SQL = """
+    SELECT item_id, name, user_id
+    FROM clothing_items
+    WHERE item_id = %s
+"""
+
+ITEM_HISTORY_SQL = """
+    SELECT
+        l.log_id,
+        l.worn_date,
+        l.is_washed,
+        o.title AS outfit_title
+    FROM item_usage_logs AS l
+    JOIN clothing_items AS c
+        ON l.item_id = c.item_id
+    JOIN wear_logs AS w
+        ON l.wear_id = w.wear_id
+    JOIN outfits AS o
+        ON w.outfit_id = o.outfit_id
+        AND o.user_id = c.user_id
+    WHERE l.item_id = %s
+        AND c.user_id = %s
+    ORDER BY l.worn_date DESC
+"""
+
+@bp.route("/laundry")
+@login_required
+def laundry():
+    status = request.args.get("status", "all")
+
+    if status not in ("all", "washed", "unwashed"):
+        abort(400)
+
+    logs = query(
+        LAUNDRY_SQL,
+        (
+            g.user["user_id"],
+            status,
+            status == "washed"
+        )
+    )
+
+    return render_template(
+        "plans/laundry.html",
+        logs=logs,
+        status=status
+    )
+
+
+@bp.route("/laundry/<int:log_id>/wash", methods=["POST"])
+@login_required
+def update_washed(log_id):
+    washed = request.form.get("is_washed")
+
+    if washed not in ("true", "false"):
+        abort(400)
+
+    user_id = g.user["user_id"]
+
+    with transaction() as cur:
+        cur.execute(USAGE_OWNER_SQL, (log_id,))
+        log = cur.fetchone()
+
+        if log is None:
+            abort(404)
+
+        if log["user_id"] != user_id:
+            abort(403)
+
+        cur.execute(
+            UPDATE_WASHED_SQL,
+            (washed == "true", log_id, user_id)
+        )
+
+    flash("Laundry status updated.", "success")
+    return redirect(url_for("plans.laundry"))
+
+
+@bp.route("/items/<int:item_id>/history")
+@login_required
+def item_history(item_id):
+    item = query(
+        ITEM_OWNER_SQL,
+        (item_id,),
+        one=True
+    )
+
+    if item is None:
+        abort(404)
+
+    if item["user_id"] != g.user["user_id"]:
+        abort(403)
+
+    logs = query(
+        ITEM_HISTORY_SQL,
+        (item_id, g.user["user_id"])
+    )
+
+    return render_template(
+        "plans/item_history.html",
+        item=item,
+        logs=logs
+    )
