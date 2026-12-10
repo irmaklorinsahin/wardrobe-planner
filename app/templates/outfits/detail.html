@@ -14,6 +14,11 @@
     <div class="card-body">
         <h1>{{ outfit.title }}</h1>
 
+        <a href="{{ url_for('outfits.edit', outfit_id=outfit.outfit_id) }}"
+           class="btn btn-outline-dark mb-3">
+           Edit Outfit
+        </a>
+
         <p class="text-muted">
             Occasion: {{ outfit.occasion_name or 'No occasion' }}
         </p>

@@ -5,6 +5,10 @@
 
 {% block content %}
 <h1 class="mb-4">My Outfits</h1>
+<a href="{{ url_for('outfits.create') }}"
+   class="btn btn-dark mb-4">
+    + Create Outfit
+</a>
 
 <form method="get"
       action="{{ url_for('outfits.index') }}"

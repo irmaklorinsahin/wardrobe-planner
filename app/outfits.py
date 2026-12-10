@@ -1,10 +1,12 @@
 
 """Outfits and their garments (FR-07, FR-08, FR-09) [Hiranur Karasungur]"""
 
-from flask import Blueprint, abort, g, render_template, request
+import psycopg2
+
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from .auth import login_required
-from .db import query
+from .db import query, transaction
 
 bp = Blueprint("outfits", __name__, url_prefix="/outfits")
 
@@ -103,4 +105,195 @@ def detail(outfit_id):
         "outfits/detail.html",
         outfit=outfit,
         garments=garments,
+    )
+
+
+
+@bp.route("/create", methods=["GET", "POST"])
+@login_required
+def create():
+    return outfit_form()
+
+
+@bp.route("/<int:outfit_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit(outfit_id):
+    return outfit_form(outfit_id)
+
+
+def outfit_form(outfit_id=None):
+    user_id = g.user["user_id"]
+    outfit = None
+    selected_ids = []
+    error = None
+
+    if outfit_id is not None:
+        outfit = query("""
+            SELECT *
+            FROM outfits
+            WHERE outfit_id = %s AND user_id = %s
+        """, (outfit_id, user_id), one=True)
+
+        if outfit is None:
+            abort(403)
+
+        selected_ids = [
+            row["item_id"]
+            for row in query("""
+                SELECT item_id
+                FROM outfit_items
+                WHERE outfit_id = %s
+            """, (outfit_id,))
+        ]
+
+    title = outfit["title"] if outfit else ""
+    description = (outfit["description"] or "") if outfit else ""
+    occasion_id = outfit["occasion_id"] if outfit else None
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
+        occasion_id = request.form.get("occasion_id", type=int)
+        selected_ids = request.form.getlist("item_ids", type=int)
+
+        try:
+            with transaction() as cur:
+
+                if not title or len(title) > 100:
+                    raise ValueError(
+                        "Enter a title between 1 and 100 characters."
+                    )
+
+                if len(description) > 500:
+                    raise ValueError(
+                        "Description cannot exceed 500 characters."
+                    )
+
+                if len(set(selected_ids)) < 2:
+                    raise ValueError(
+                        "Please select at least two garments."
+                    )
+
+                if len(selected_ids) != len(set(selected_ids)):
+                    raise ValueError(
+                        "A garment cannot be selected twice."
+                    )
+
+                cur.execute("""
+                    SELECT item_id
+                    FROM clothing_items
+                    WHERE user_id = %s
+                      AND is_active = TRUE
+                      AND item_id = ANY(%s)
+                    FOR UPDATE
+                """, (user_id, selected_ids))
+
+                if len(cur.fetchall()) != len(selected_ids):
+                    raise ValueError(
+                        "Select only your own active garments."
+                    )
+
+                if occasion_id is not None:
+                    cur.execute("""
+                        SELECT occasion_id
+                        FROM occasions
+                        WHERE occasion_id = %s
+                          AND is_active = TRUE
+                          AND (user_id IS NULL OR user_id = %s)
+                        FOR SHARE
+                    """, (occasion_id, user_id))
+
+                    if cur.fetchone() is None:
+                        raise ValueError("Invalid occasion.")
+
+                if outfit_id is None:
+                    cur.execute("""
+                        INSERT INTO outfits
+                            (user_id, occasion_id, title,
+                             description, is_saved)
+                        VALUES (%s, %s, %s, %s, TRUE)
+                        RETURNING outfit_id
+                    """, (
+                        user_id, occasion_id,
+                        title, description or None
+                    ))
+
+                    saved_id = cur.fetchone()["outfit_id"]
+
+                else:
+                    cur.execute("""
+                        UPDATE outfits
+                        SET title = %s,
+                            description = %s,
+                            occasion_id = %s
+                        WHERE outfit_id = %s
+                          AND user_id = %s
+                        RETURNING outfit_id
+                    """, (
+                        title, description or None,
+                        occasion_id, outfit_id, user_id
+                    ))
+
+                    updated = cur.fetchone()
+
+                    if updated is None:
+                        abort(403)
+
+                    saved_id = updated["outfit_id"]
+
+                    cur.execute("""
+                        DELETE FROM outfit_items
+                        WHERE outfit_id = %s
+                    """, (saved_id,))
+
+                cur.executemany("""
+                    INSERT INTO outfit_items (outfit_id, item_id)
+                    VALUES (%s, %s)
+                """, [
+                    (saved_id, item_id)
+                    for item_id in selected_ids
+                ])
+
+            flash("Outfit saved successfully.", "success")
+
+            return redirect(url_for(
+                "outfits.detail",
+                outfit_id=saved_id
+            ))
+
+        except ValueError as exc:
+            error = str(exc)
+
+        except psycopg2.Error:
+            error = "The outfit could not be saved. Please try again."
+
+    garments = query("""
+        SELECT ci.item_id, ci.name, ci.color,
+               c.name AS category_name, c.slot
+        FROM clothing_items ci
+        JOIN categories c
+            ON c.category_id = ci.category_id
+        WHERE ci.user_id = %s
+          AND ci.is_active = TRUE
+        ORDER BY c.slot, ci.name
+    """, (user_id,))
+
+    occasions = query("""
+        SELECT occasion_id, name
+        FROM occasions
+        WHERE is_active = TRUE
+          AND (user_id IS NULL OR user_id = %s)
+        ORDER BY name
+    """, (user_id,))
+
+    return render_template(
+        "outfits/form.html",
+        outfit=outfit,
+        title=title,
+        description=description,
+        occasion_id=occasion_id,
+        selected_ids=selected_ids,
+        garments=garments,
+        occasions=occasions,
+        error=error,
     )
