@@ -133,15 +133,17 @@ def seed_outfits(ctx):
 
 
 
+
 def set_drafts_and_favourites(ctx):
     """Phase 2: drafts and favourites."""
     cur, rng = ctx.cur, ctx.rng
 
-    # Find saved outfits without plans or wear history.
+    # Find saved Faker outfits without plans or wear history.
     eligible = fetch_rows(cur, """
         SELECT o.outfit_id
         FROM outfits o
-        WHERE o.is_saved = TRUE
+        WHERE o.user_id > 6
+          AND o.is_saved = TRUE
           AND o.is_archived = FALSE
           AND NOT EXISTS (
               SELECT 1
@@ -156,10 +158,15 @@ def set_drafts_and_favourites(ctx):
         ORDER BY o.outfit_id
     """)
 
-    cur.execute("SELECT COUNT(*) FROM outfits")
+    cur.execute("""
+        SELECT COUNT(*)
+        FROM outfits
+        WHERE user_id > 6
+    """)
+
     total_outfits = cur.fetchone()[0]
 
-    # Convert approximately 10% of all outfits into drafts.
+    # Convert approximately 10% of Faker outfits into drafts.
     draft_count = min(
         round(total_outfits * 0.10),
         len(eligible)
@@ -175,13 +182,15 @@ def set_drafts_and_favourites(ctx):
         SET is_saved = FALSE,
             is_favorite = FALSE
         WHERE outfit_id = ANY(%s)
+          AND user_id > 6
     """, (draft_ids,))
 
-    # Find saved, non-archived outfits.
+    # Find saved, non-archived Faker outfits.
     saved = fetch_rows(cur, """
         SELECT outfit_id
         FROM outfits
-        WHERE is_saved = TRUE
+        WHERE user_id > 6
+          AND is_saved = TRUE
           AND is_archived = FALSE
         ORDER BY outfit_id
     """)
@@ -194,15 +203,18 @@ def set_drafts_and_favourites(ctx):
         favourite_count
     )
 
+    # Preserve the original demo accounts' favourites.
     cur.execute("""
         UPDATE outfits
         SET is_favorite = FALSE
+        WHERE user_id > 6
     """)
 
     cur.execute("""
         UPDATE outfits
         SET is_favorite = TRUE
         WHERE outfit_id = ANY(%s)
+          AND user_id > 6
     """, (favourite_ids,))
 
     return {
@@ -212,13 +224,14 @@ def set_drafts_and_favourites(ctx):
 
 
 def archive_outfits(ctx):
-    """Phase 3: archive outfits with wear history."""
+    """Phase 3: archive Faker outfits with wear history."""
     cur, rng = ctx.cur, ctx.rng
 
     eligible = fetch_rows(cur, """
         SELECT o.outfit_id
         FROM outfits o
-        WHERE o.is_saved = TRUE
+        WHERE o.user_id > 6
+          AND o.is_saved = TRUE
           AND o.is_archived = FALSE
           AND EXISTS (
               SELECT 1
@@ -244,9 +257,16 @@ def archive_outfits(ctx):
         SET is_archived = TRUE,
             is_favorite = FALSE
         WHERE outfit_id = ANY(%s)
+          AND user_id > 6
     """, (archived_ids,))
+
+    # Remove today's and future plans for archived outfits.
+    cur.execute("""
+        DELETE FROM wardrobe_plans
+        WHERE outfit_id = ANY(%s)
+          AND planned_date >= %s
+    """, (archived_ids, ctx.today))
 
     return {
         "archived": len(archived_ids),
     }
-
