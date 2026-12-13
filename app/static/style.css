@@ -24,3 +24,8 @@
    Use <img class="garment-photo" ...>: the whole garment stays visible (contain, not cover)
    and the empty area shows the theme colour. */
 .garment-photo { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+
+/* The themes draw a striped "photo area" at the top of every card (.card.h-100::before).
+   It is only a placeholder: when the card contains a garment photo, hide it, so the
+   photo is not shown under an empty striped block. Cards without a photo keep it. */
+.card.h-100:has(.garment-photo)::before { display: none; }
