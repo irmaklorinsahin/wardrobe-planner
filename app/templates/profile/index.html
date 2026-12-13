@@ -31,6 +31,7 @@
         <dt class="col-sm-4">Top size</dt><dd class="col-sm-8">{{ p.top_size or '–' }}</dd>
         <dt class="col-sm-4">Shoe size</dt>
         <dd class="col-sm-8">{{ '%g'|format(p.shoe_size) if p.shoe_size is not none else '–' }}</dd>
+        <dt class="col-sm-4">Theme</dt><dd class="col-sm-8">{{ p.theme|capitalize }}</dd>
         <dt class="col-sm-4">Last updated</dt><dd class="col-sm-8 mb-0">{{ p.updated_at or '–' }}</dd>
       </dl>
     </div>

@@ -22,6 +22,7 @@ ISTANBUL = timezone(timedelta(hours=3))      # Turkey uses UTC+3 all year
 TURKISH = str.maketrans("çğıöşüâîûÇĞİÖŞÜÂÎÛ", "cgiosuaiuCGIOSUAIU")
 STYLES = ("Casual", "Classic", "Sporty", "Minimal", "Streetwear", "Bohemian", "Formal")
 TOP_SIZES = ("XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL")
+THEMES = ("green", "pink", "dark")     # same list as chk_profiles_theme
 BIO_TEMPLATES = (
     "Loves {s} outfits and comfortable shoes.",
     "Trying to wear what I already own more often.",
@@ -68,14 +69,15 @@ def seed_users(ctx):
     ctx.new_users = [NewUser(uid, a[3], a[4]) for uid, a in zip(user_ids, accounts)]
 
     profiles = []
-    for uid in user_ids:
+    for i, uid in enumerate(user_ids):
         style = rng.choice(STYLES)
         bio = rng.choice(BIO_TEMPLATES).format(s=style.lower())
         profiles.append((uid,
                          _maybe(rng, bio),
                          _maybe(rng, style),
                          _maybe(rng, rng.choice(TOP_SIZES)),
-                         _maybe(rng, rng.randint(70, 92) / 2)))     # 35.0 ... 46.0
+                         _maybe(rng, rng.randint(70, 92) / 2),       # 35.0 ... 46.0
+                         THEMES[i % len(THEMES)]))   # round robin, so rng (and all later data) stays the same
     insert_many(cur, "user_profiles",
-                ("user_id", "bio", "preferred_style", "top_size", "shoe_size"), profiles)
+                ("user_id", "bio", "preferred_style", "top_size", "shoe_size", "theme"), profiles)
     return {"users": len(user_ids), "user_profiles": len(profiles)}

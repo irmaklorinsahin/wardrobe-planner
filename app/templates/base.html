@@ -1,10 +1,16 @@
+{# Site colour scheme: green (default), pink or dark, stored in user_profiles.theme #}
+{% set theme = g.user.theme if g.user else 'green' %}
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="{{ theme }}"{% if theme == 'dark' %} data-bs-theme="dark"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}FiveFits{% endblock %} · Wardrobe Planner</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='themes/' ~ theme ~ '.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
 </head>
 <body class="bg-light">
   <nav class="navbar navbar-expand-md bg-dark navbar-dark mb-4">
@@ -23,6 +29,13 @@
       </div>
       <div class="navbar-nav align-items-center">
         {% if g.user %}
+          <form method="post" action="{{ url_for('profile.set_theme') }}" class="theme-switch me-2" title="Colour scheme">
+            {{ csrf_field() }}
+            {% for t in ('green', 'pink', 'dark') %}
+              <button name="theme" value="{{ t }}" class="theme-dot theme-dot-{{ t }}{{ ' active' if t == theme }}"
+                      aria-label="{{ t }} theme"></button>
+            {% endfor %}
+          </form>
           <a class="nav-link me-2" href="{{ url_for('profile.index') }}">{{ g.user.username }}{% if g.user.role == 'admin' %} (admin){% endif %}</a>
           <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
             {{ csrf_field() }}

@@ -37,6 +37,15 @@
                type="number" step="0.5" value="{{ form.shoe_size }}">
         {% if problems.shoe_size %}<div class="invalid-feedback">{{ problems.shoe_size }}</div>{% endif %}
       </div>
+      <div class="mb-3">
+        <label class="form-label" for="theme">Theme</label>
+        <select class="form-select {{ 'is-invalid' if problems.theme }}" id="theme" name="theme">
+          {% for value, label in themes.items() %}
+            <option value="{{ value }}" {{ 'selected' if form.theme == value }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% if problems.theme %}<div class="invalid-feedback">{{ problems.theme }}</div>{% endif %}
+      </div>
       <div class="d-flex gap-2">
         <button class="btn btn-dark">Save profile</button>
         <a class="btn btn-outline-secondary" href="{{ url_for('profile.index') }}">Cancel</a>
