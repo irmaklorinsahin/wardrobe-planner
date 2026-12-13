@@ -1,0 +1,26 @@
+/* Shared styles for every theme                                       [Irmak Lorin Şahin]
+
+   The colours, fonts and shapes come from static/themes/<theme>.css
+   (green = default, pink, dark), chosen by user_profiles.theme in base.html.
+   Rules for pages: use Bootstrap classes (btn-dark, btn-outline-dark, table, card, badge ...)
+   and do NOT hard-code colours, so every page follows the selected theme.
+*/
+
+/* --- theme switch: three coloured dots in the navbar ----------------------- */
+.theme-switch { display: flex; gap: .35rem; align-items: center; margin: 0; }
+.theme-dot {
+  width: 22px; height: 22px; padding: 0; border-radius: 50%;
+  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25);
+  cursor: pointer; transition: transform .12s;
+}
+.theme-dot:hover { transform: scale(1.15); }
+.theme-dot.active { box-shadow: 0 0 0 3px #1d1020; }
+.theme-dot-green { background: #5fa86f; }
+.theme-dot-pink  { background: #ff5aa9; }
+.theme-dot-dark  { background: linear-gradient(135deg, #111113 50%, #3b82f6 50%); }
+[data-theme="dark"] .theme-dot.active { box-shadow: 0 0 0 3px #fff; }
+
+/* --- garment photos (catalogue images are square with a transparent background) ---
+   Use <img class="garment-photo" ...>: the whole garment stays visible (contain, not cover)
+   and the empty area shows the theme colour. */
+.garment-photo { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }

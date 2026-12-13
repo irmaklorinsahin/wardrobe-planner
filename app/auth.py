@@ -5,7 +5,7 @@ Every other blueprint imports the two checks from here:
     @login_required    not logged in            -> 401
     @admin_required    logged in, not an admin  -> 403 (not logged in -> 401)
 
-g.user is the logged-in account (user_id, username, email, role, timezone) or None.
+g.user is the logged-in account (user_id, username, email, role, timezone, theme) or None.
 "Today" for that user is user_today(user_id) in SQL: the login and register forms
 send the browser's time zone, and it is saved in users.timezone when it changed.
 Every POST form must contain {{ csrf_field() }}: a POST without the right token
@@ -33,8 +33,12 @@ def load_logged_in_user():
     g.user = None
     user_id = session.get("user_id")
     if user_id is not None:
-        g.user = query("SELECT user_id, username, email, role, timezone FROM users"
-                       " WHERE user_id = %s", (user_id,), one=True)
+        # theme: the user's colour scheme from user_profiles; 'green' when there is no profile row
+        g.user = query("""SELECT u.user_id, u.username, u.email, u.role, u.timezone,
+                                 COALESCE(p.theme, 'green') AS theme
+                            FROM users u
+                            LEFT JOIN user_profiles p ON p.user_id = u.user_id
+                           WHERE u.user_id = %s""", (user_id,), one=True)
         if g.user is None:              # the account was deleted in the meantime
             session.clear()
 
