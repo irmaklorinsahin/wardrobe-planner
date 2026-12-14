@@ -29,3 +29,54 @@
    It is only a placeholder: when the card contains a garment photo, hide it, so the
    photo is not shown under an empty striped block. Cards without a photo keep it. */
 .card.h-100:has(.garment-photo)::before { display: none; }
+
+/* --- start page: welcome (visitors) and dashboard (logged in) ------------------
+   Colours come from the theme variables (--gp-*), so all three themes work. */
+.brand-logo {
+  font-family: "Pacifico", cursive; font-size: clamp(3.5rem, 9vw, 6rem); line-height: 1.3;
+  color: var(--gp-pink); -webkit-text-stroke: 2px #fff; paint-order: stroke fill;
+  text-shadow: 5px 5px 0 var(--gp-black); transform: rotate(-4deg); display: inline-block;
+}
+.welcome-tagline { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.6rem; color: var(--gp-hot); margin: .5rem 0 .25rem; }
+.feature-icon { font-size: 2.2rem; line-height: 1; margin-bottom: .5rem; }
+.stat { transition: transform .12s; }
+.stat:hover { transform: translateY(-3px); }
+.stat-value { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 2.4rem; line-height: 1.1; color: var(--gp-hot); }
+
+/* welcome page showcase: garment grid and a small "mix & match" board */
+.showcase-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
+.showcase-item { padding: .6rem; transition: transform .15s; }
+.showcase-item:nth-child(odd) { transform: rotate(-2deg); }
+.showcase-item:nth-child(even) { transform: rotate(2deg); }
+.showcase-item:hover { transform: rotate(0) scale(1.06); }
+@media (max-width: 768px) { .showcase-grid { grid-template-columns: repeat(3, 1fr); } }
+.mix-board { max-width: 360px; padding: 1rem 1.5rem; }
+.mix-row { display: flex; align-items: center; justify-content: space-between; }
+.mix-piece { width: 190px; height: 160px; object-fit: contain; }
+.mix-row:nth-child(1) .mix-piece { height: 170px; }   /* outerwear */
+.mix-row:nth-child(2) .mix-piece { height: 150px; }   /* top */
+.mix-row:nth-child(3) .mix-piece { height: 160px; }   /* bottom */
+.mix-row:nth-child(4) .mix-piece { height: 120px; }   /* shoes */
+.mix-row:nth-child(5) .mix-piece { height: 120px; }   /* accessory */
+.mix-arrow { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 2.4rem; line-height: 1;
+  color: var(--gp-hot); width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid currentColor; }
+
+/* small section headings inside cards (h2.h6 etc.): no big-heading shadow or heart */
+h2.h5, h2.h6, h3.h5, h3.h6 { text-shadow: none; letter-spacing: normal; }
+h2.h5::after, h2.h6::after, h3.h5::after, h3.h6::after { content: none; }
+
+/* tabs (admin pages): rounded pills in the theme colours instead of Bootstrap blue */
+.nav-tabs { border-bottom: 0; gap: .4rem; flex-wrap: wrap; }
+.nav-tabs .nav-link { border: 2px solid var(--gp-pink); border-radius: 999px; color: var(--gp-hot);
+  font-weight: 600; padding: .3rem 1rem; background: transparent; }
+.nav-tabs .nav-link:hover { background: var(--gp-blush); border-color: var(--gp-pink); }
+.nav-tabs .nav-link.active { background: var(--gp-pink); border-color: var(--gp-pink); color: #fff; }
+
+/* phones: menu links side by side instead of one long column */
+@media (max-width: 767.98px) {
+  .navbar .container { flex-wrap: wrap; justify-content: center; gap: .5rem; }
+  .navbar .navbar-brand { margin: 0 auto; }
+  .navbar .navbar-nav { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: .35rem; width: 100%; margin: 0 !important; }
+  .navbar .navbar-nav .nav-link { margin: 0 !important; }
+}

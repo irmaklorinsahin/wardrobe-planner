@@ -1,23 +1,76 @@
 {% extends "base.html" %}
-{% block title %}Database status{% endblock %}
+{% block title %}Home{% endblock %}
 {% block content %}
-<h1 class="h3">Database status</h1>
-<div class="alert alert-success">
-  Connected to <strong>{{ status.db }}</strong> · server time {{ status.server_time }}<br>
-  <small class="text-muted">{{ status.version }}</small>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div>
+    <h1 class="mb-0">Hi, {{ g.user.username.split('.')[0]|capitalize }}</h1>
+    <p class="text-muted mb-0">Today is {{ counts.today.strftime('%A, %d %B %Y') }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-dark" href="{{ url_for('outfits.create') }}">+ New outfit</a>
+    <a class="btn btn-outline-dark" href="{{ url_for('items.add') }}">+ Add garment</a>
+    <a class="btn btn-outline-dark" href="{{ url_for('plans.add') }}">+ Plan a day</a>
+  </div>
 </div>
 
-<h2 class="h5 mt-4">Tables ({{ counts|length }} of 10)</h2>
-{% if counts %}
-<table class="table table-sm table-striped bg-white w-auto">
-  <thead><tr><th>Table</th><th class="text-end">Rows</th></tr></thead>
-  <tbody>
-  {% for t in counts %}
-    <tr><td>{{ t.name }}</td><td class="text-end">{{ t.rows }}</td></tr>
+<div class="row g-3 mb-4">
+  {% for value, label, endpoint in [
+       (counts.garments, "garments", "items.index"),
+       (counts.outfits, "saved outfits", "outfits.index"),
+       (counts.wears_30_days, "wears in 30 days", "occasions.wears"),
+       (counts.to_wash, "to wash", "plans.laundry")] %}
+    <div class="col-6 col-lg-3">
+      <a class="card card-body text-center stat text-decoration-none" href="{{ url_for(endpoint) }}">
+        <div class="stat-value">{{ value }}</div>
+        <div class="text-muted">{{ label }}</div>
+      </a>
+    </div>
   {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p>No tables yet. Run <code>python -m scripts.init_db</code>.</p>
-{% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 card-title mb-0">Coming up</h2>
+        <a class="btn btn-sm btn-outline-dark" href="{{ url_for('plans.index') }}">Calendar</a>
+      </div>
+      {% if plans %}
+        <ul class="list-unstyled mb-0">
+          {% for p in plans %}
+            <li class="d-flex justify-content-between py-2 {{ 'border-top' if not loop.first }}">
+              <a href="{{ url_for('outfits.detail', outfit_id=p.outfit_id) }}">{{ p.title }}</a>
+              <span class="text-muted">
+                {% if p.planned_date == counts.today %}<span class="badge text-bg-warning">Today</span>
+                {% else %}{{ p.planned_date.strftime('%a %d %b') }}{% endif %}
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">Nothing planned yet. <a href="{{ url_for('plans.add') }}">Plan an outfit</a> for the coming days.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 card-title mb-0">Recently worn</h2>
+        <a class="btn btn-sm btn-outline-dark" href="{{ url_for('occasions.wears') }}">Wear history</a>
+      </div>
+      {% if wears %}
+        <ul class="list-unstyled mb-0">
+          {% for w in wears %}
+            <li class="d-flex justify-content-between py-2 {{ 'border-top' if not loop.first }}">
+              <a href="{{ url_for('outfits.detail', outfit_id=w.outfit_id) }}">{{ w.title }}</a>
+              <span class="text-muted">{{ w.worn_date.strftime('%a %d %b') }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No wears recorded yet. <a href="{{ url_for('occasions.wears') }}">Record what you wore</a>.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
 {% endblock %}

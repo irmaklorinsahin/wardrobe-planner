@@ -5,6 +5,7 @@
     /admin/users/<id>/delete        POST: delete an account and everything it owns
     /admin/reports/registrations    CQ-01 registrations and profile completeness
     /admin/reports/inactive         CQ-06 inactive accounts (clean-up list)
+    /admin/status                   database status: server version, time, row count per table
 
 Every page here is @admin_required.  Admin pages never show anyone's garments,
 outfits or wear history; CQ-06 only checks with NOT EXISTS whether such rows exist.
@@ -17,7 +18,7 @@ no user input, so it needs no parameters.
 """
 import psycopg2
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
-from psycopg2 import errors
+from psycopg2 import errors, sql
 
 from .auth import admin_required
 from .db import query, transaction
@@ -194,3 +195,24 @@ def registrations():
 @admin_required
 def inactive():
     return _inactive_page()
+
+
+@bp.get("/status")
+@admin_required
+def status():
+    """Database status (was the start page until the dashboard): version, time, rows per table."""
+    info = query("SELECT version() AS version, current_database() AS db, "
+                 "now()::timestamp(0) AS server_time", one=True)
+    tables = query("""
+        SELECT table_name
+          FROM information_schema.tables
+         WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+         ORDER BY table_name
+    """)
+    counts = []
+    for t in tables:
+        # Table names come from the catalog, quoted safely with sql.Identifier
+        row = query(sql.SQL("SELECT COUNT(*) AS n FROM {}").format(
+            sql.Identifier(t["table_name"])), one=True)
+        counts.append({"name": t["table_name"], "rows": row["n"]})
+    return render_template("admin/status.html", status=info, counts=counts)

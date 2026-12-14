@@ -8,6 +8,7 @@
 </p>
 
 <h2 class="h5">New accounts per month</h2>
+<div class="table-responsive">
 <table class="table table-sm table-striped bg-white w-auto">
   <thead>
     <tr><th>Month</th><th>Role</th><th class="text-end">New accounts</th>
@@ -26,9 +27,11 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 
 <h2 class="h5 mt-4">Users below the average completeness</h2>
 <p class="text-muted small">Regular users only; the average is computed over all regular users.</p>
+<div class="table-responsive">
 <table class="table table-sm table-striped bg-white w-auto">
   <thead>
     <tr><th>Username</th><th>Registered</th><th class="text-end">Completeness</th>
@@ -45,4 +48,5 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}
