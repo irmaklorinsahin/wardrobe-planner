@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="welcome text-center py-4">
+  <div class="brand-logo">FiveFits</div>
+  <p class="welcome-tagline">Your wardrobe, planned.</p>
+  <p class="text-muted mb-4">Keep all your clothes in one place, build outfits, plan your week and see what you really wear.</p>
+  <div class="d-flex justify-content-center flex-wrap gap-2 mb-5">
+    <a class="btn btn-dark btn-lg" href="{{ url_for('auth.register') }}">Create an account</a>
+    <a class="btn btn-outline-dark btn-lg" href="{{ url_for('auth.login') }}">Log in</a>
+  </div>
+</section>
+
+<div class="row g-3 mb-2">
+  {% for icon, title, text in [
+       ("👚", "Wardrobe", "Every garment with its category, colour, brand, season and price."),
+       ("✨", "Outfits", "Mix and match your garments into outfits for every occasion."),
+       ("📅", "Calendar", "Plan what to wear each day and track what you actually wore."),
+       ("📊", "Insights", "Cost per wear, most versatile pieces and the clothes you forget.")] %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="card card-body text-center feature">
+        <div class="feature-icon">{{ icon }}</div>
+        <h2 class="h5 card-title">{{ title }}</h2>
+        <p class="mb-0 text-muted">{{ text }}</p>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{# Showcase garments: cut-outs from the FiveFits catalogue (Clothing Dataset, CC0; bags from Pexels) #}
+{% set w = 'img/welcome/' %}
+<section class="showcase text-center mt-5">
+  <h2>Your wardrobe, at a glance</h2>
+  <p class="text-muted mb-4">Every piece you own, photographed once and always at hand.</p>
+  <div class="showcase-grid">
+    {% for f in ['knitwear-pink-knit-cardigan', 'dresses-pink-floral-dress', 'jeans-blue-bootcut-jeans',
+                 'knitwear-multicolor-fair-isle-sweater', 'bottoms-yellow-pleated-skirt', 'outerwear-orange-jacket',
+                 'footwear-red-heels', 'bags-green-handbag', 'knitwear-multicolor-rugby-sweater',
+                 'dresses-multicolor-striped-dress', 'footwear-pink-sneakers', 'accessories-yellow-baseball-cap'] %}
+      <div class="card showcase-item"><img class="garment-photo" src="{{ url_for('static', filename=w ~ f ~ '.webp') }}" alt="" loading="lazy"></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mix text-center mt-5">
+  <h2>Mix &amp; match</h2>
+  <p class="text-muted mb-4">Put a jacket, a top, a bottom, shoes and an accessory together, save the outfit and plan the day you'll wear it.</p>
+  <div class="mix-board card card-body mx-auto">
+    {% for f in ['outerwear-blue-denim-jacket', 'tops-pink-cotton-tee', 'jeans-blue-mom-jeans', 'footwear-white-sneakers', 'bags-pink-handbag'] %}
+      <div class="mix-row">
+        <span class="mix-arrow">‹</span>
+        <img class="mix-piece" src="{{ url_for('static', filename=w ~ f ~ '.webp') }}" alt="" loading="lazy">
+        <span class="mix-arrow">›</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="text-center my-5">
+  <h2>Ready to plan your week?</h2>
+  <div class="d-flex justify-content-center flex-wrap gap-2 mt-3">
+    <a class="btn btn-dark btn-lg" href="{{ url_for('auth.register') }}">Create an account</a>
+    <a class="btn btn-outline-dark btn-lg" href="{{ url_for('auth.login') }}">Log in</a>
+  </div>
+</section>
+{% endblock %}
