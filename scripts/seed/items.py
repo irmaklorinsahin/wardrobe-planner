@@ -1,22 +1,27 @@
 """Faker data for clothing_items (FR-05)                          [Can Pazarbaşı]
 
 categories needs nothing here: the fixed list of 12 is already in database/seed/.
-Generates ~1,000 garments across regular users with weighted categories, retail
-brands, TRY prices and purchase dates, leaving 3 accounts empty for CQ-06.
+Generates ~1,000 garments across regular users using the 188-image catalog under
+database/seed/photos/ (unique photo per wardrobe, reusable across users), paired
+with Faker brands, TRY prices and purchase dates. Leaves 3 accounts empty for CQ-06.
 """
+import json
+import shutil
+import uuid
 from datetime import date, timedelta
 
+from app.config import BASE_DIR
+
 from .common import fetch_rows, insert_many
+
+CATALOG_DIR = BASE_DIR / "database" / "seed" / "photos"
+CATALOG_FILE = CATALOG_DIR / "catalog.json"
+UPLOADS_DIR = BASE_DIR / "uploads"
 
 INACTIVE_USERS = 3
 NO_PRICE_RATE = 0.10
 NO_BRAND_RATE = 0.10
 NO_DATE_RATE = 0.15
-
-COLORS = (
-    "Black", "White", "Grey", "Navy", "Blue", "Red", "Green",
-    "Yellow", "Beige", "Brown", "Pink", "Purple", "Orange", "Multicolor",
-)
 
 BRANDS = (
     "Zara", "H&M", "Mango", "LC Waikiki", "Koton", "Mavi", "Nike", "Adidas",
@@ -27,35 +32,50 @@ BRANDS = (
 
 # Suits stays unused so admin category deletion can still be demonstrated.
 CATEGORY_SPECS = {
-    "Tops": (18, (250, 1200), ("Summer", "Spring", "All Season"),
-             ("Cotton Tee", "Ribbed Top", "Crewneck T-Shirt", "Polo Top", "Jersey Top")),
-    "Shirts": (12, (550, 2200), ("Spring", "Autumn", "All Season"),
-               ("Oxford Shirt", "Poplin Shirt", "Linen Shirt", "Flannel Shirt", "Overshirt")),
-    "Knitwear": (10, (700, 2800), ("Autumn", "Winter"),
-                 ("Knit Cardigan", "Wool Sweater", "Turtleneck", "V-Neck Pullover")),
-    "Bottoms": (12, (600, 2500), ("Spring", "Autumn", "All Season"),
-                ("Chino Pants", "Tailored Trousers", "Pleated Skirt", "Cargo Pants", "Linen Shorts")),
-    "Jeans": (12, (900, 3200), ("All Season", "Autumn", "Spring"),
-              ("Straight Jeans", "Slim Jeans", "Wide-Leg Jeans", "Mom Jeans")),
-    "Dresses": (7, (850, 3800), ("Summer", "Spring", "All Season"),
-                ("Midi Dress", "Wrap Dress", "Shirt Dress", "Knit Dress")),
-    "Outerwear": (9, (1500, 6500), ("Winter", "Autumn", "Spring"),
-                  ("Trench Coat", "Wool Coat", "Bomber Jacket", "Denim Jacket", "Puffer Jacket")),
-    "Activewear": (6, (450, 2000), ("All Season", "Summer", "Spring"),
-                   ("Track Jacket", "Training Tee", "Running Shorts", "Joggers")),
-    "Footwear": (12, (1200, 5500), ("All Season", "Autumn", "Winter", "Spring"),
-                 ("Leather Sneakers", "Canvas Sneakers", "Ankle Boots", "Loafers", "Running Shoes")),
-    "Bags": (6, (650, 4200), ("All Season",),
-             ("Leather Tote", "Crossbody Bag", "Canvas Backpack", "Shoulder Bag")),
-    "Accessories": (6, (200, 1500), ("All Season", "Winter", "Summer"),
-                    ("Wool Scarf", "Leather Belt", "Baseball Cap", "Beanie")),
+    "Tops": (18, (250, 1200), ("Summer", "Spring", "All Season")),
+    "Shirts": (12, (550, 2200), ("Spring", "Autumn", "All Season")),
+    "Knitwear": (10, (700, 2800), ("Autumn", "Winter")),
+    "Bottoms": (12, (600, 2500), ("Spring", "Autumn", "All Season")),
+    "Jeans": (12, (900, 3200), ("All Season", "Autumn", "Spring")),
+    "Dresses": (7, (850, 3800), ("Summer", "Spring", "All Season")),
+    "Outerwear": (9, (1500, 6500), ("Winter", "Autumn", "Spring")),
+    "Activewear": (6, (450, 2000), ("All Season", "Summer", "Spring")),
+    "Footwear": (12, (1200, 5500), ("All Season", "Autumn", "Winter", "Spring")),
+    "Bags": (6, (650, 4200), ("All Season",)),
+    "Accessories": (6, (200, 1500), ("All Season", "Winter", "Summer")),
 }
 
 
-def _make_item(rng, user, cat_id, cat_name, today):
-    _, (low, high), seasons, nouns = CATEGORY_SPECS[cat_name]
-    color = rng.choice(COLORS)
-    name = f"{color} {rng.choice(nouns)}"
+def _load_catalog():
+    entries = json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
+    by_category = {}
+    for entry in entries:
+        by_category.setdefault(entry["category"], []).append(entry)
+    for items in by_category.values():
+        items.sort(key=lambda e: e["file"])
+    return by_category
+
+
+def _pick_catalog_entry(rng, catalog, cat_name, cat_names, used_files):
+    available = [e for e in catalog.get(cat_name, ()) if e["file"] not in used_files]
+    if available:
+        return cat_name, rng.choice(available)
+
+    fallback_cats = [
+        name for name in cat_names
+        if any(e["file"] not in used_files for e in catalog.get(name, ()))
+    ]
+    if not fallback_cats:
+        return None, None
+    picked_cat = rng.choice(fallback_cats)
+    pool = [e for e in catalog[picked_cat] if e["file"] not in used_files]
+    return picked_cat, rng.choice(pool)
+
+
+def _make_item(rng, user, cat_id, cat_name, entry, today):
+    _, (low, high), seasons = CATEGORY_SPECS[cat_name]
+    color = entry["color"]
+    name = f"{color} {entry['noun']}"
     brand = None if rng.random() < NO_BRAND_RATE else rng.choice(BRANDS)
     season = rng.choice(seasons)
     price = None if rng.random() < NO_PRICE_RATE else round(rng.randint(low // 10, high // 10) * 10, 2)
@@ -68,15 +88,22 @@ def _make_item(rng, user, cat_id, cat_name, today):
         span = max(0, (latest - earliest).days)
         bought = earliest + timedelta(days=rng.randint(0, span))
 
-    return (user.user_id, cat_id, name, color, brand, season, price, bought)
+    file_uuid = uuid.UUID(int=rng.getrandbits(128), version=4)
+    image_path = f"uploads/{user.user_id}/{file_uuid}.webp"
+    src = CATALOG_DIR / entry["file"]
+    dst = UPLOADS_DIR / str(user.user_id) / f"{file_uuid}.webp"
+
+    row = (user.user_id, cat_id, name, color, brand, season, price, bought, image_path)
+    return row, (src, dst)
 
 
 def seed_items(ctx):
     """Phase 1: about 20 garments for each user in ctx.regular_users()."""
     cur, rng = ctx.cur, ctx.rng
     cat_ids = dict(fetch_rows(cur, "SELECT name, category_id FROM categories"))
+    catalog = _load_catalog()
 
-    cat_names = [name for name in CATEGORY_SPECS if name in cat_ids]
+    cat_names = [name for name in CATEGORY_SPECS if name in cat_ids and catalog.get(name)]
     weights = [CATEGORY_SPECS[name][0] for name in cat_names]
 
     regular = ctx.regular_users()
@@ -85,20 +112,41 @@ def seed_items(ctx):
     active_users = [u for u in regular if u.user_id not in empty_ids]
 
     rows = []
+    copies = []
     for user in active_users:
         count = rng.randint(21, 28)
         # Ensure every active wardrobe has at least one top, bottom and footwear for outfits
         chosen = ["Tops", "Jeans", "Footwear"] + rng.choices(cat_names, weights=weights, k=count - 3)
-        for cat_name in chosen:
-            rows.append(_make_item(rng, user, cat_ids[cat_name], cat_name, ctx.today))
+        used_files = set()
+        for requested_cat in chosen:
+            actual_cat, entry = _pick_catalog_entry(rng, catalog, requested_cat, cat_names, used_files)
+            if entry is None:
+                break
+            used_files.add(entry["file"])
+            row, copy_pair = _make_item(rng, user, cat_ids[actual_cat], actual_cat, entry, ctx.today)
+            rows.append(row)
+            copies.append(copy_pair)
 
     ids = insert_many(
         cur,
         "clothing_items",
-        ("user_id", "category_id", "name", "color", "brand", "season", "purchase_price", "purchase_date"),
+        (
+            "user_id", "category_id", "name", "color", "brand",
+            "season", "purchase_price", "purchase_date", "image_path",
+        ),
         rows,
         returning="item_id",
     )
+
+    # Clear old upload directories for generated accounts only (demo users 1-6 stay untouched)
+    for user in ctx.new_users:
+        user_dir = UPLOADS_DIR / str(user.user_id)
+        if user_dir.exists():
+            shutil.rmtree(user_dir)
+    for src, dst in copies:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+
     return {"clothing_items": len(ids)}
 
 

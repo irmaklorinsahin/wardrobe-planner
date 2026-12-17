@@ -7,13 +7,21 @@ management. All database queries use parameterized raw SQL.
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, send_file, url_for
 from psycopg2 import errors
 
 from .auth import admin_required, login_required
+from .config import BASE_DIR
 from .db import execute, query, transaction
 
 bp = Blueprint("items", __name__, url_prefix="/items")
+UPLOADS_DIR = (BASE_DIR / "uploads").resolve()
+PHOTO_MIMETYPES = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+}
 
 SLOTS = ("Top", "Bottom", "Full body", "Outerwear", "Footwear", "Accessory")
 
@@ -526,6 +534,30 @@ def delete(item_id):
 
     flash(f"'{item_name}' deleted.", "success")
     return redirect(url_for("items.index"))
+
+
+@bp.get("/<int:item_id>/photo")
+@login_required
+def photo(item_id):
+    item = query(
+        "SELECT user_id, image_path FROM clothing_items WHERE item_id = %s",
+        (item_id,),
+        one=True,
+    )
+    if item is None:
+        abort(404)
+    if item["user_id"] != g.user["user_id"]:
+        abort(403)
+    if not item["image_path"]:
+        abort(404)
+
+    target = (BASE_DIR / item["image_path"]).resolve()
+    if not target.is_relative_to(UPLOADS_DIR) or not target.is_file():
+        abort(404)
+    response = send_file(target, mimetype=PHOTO_MIMETYPES.get(target.suffix.lower()))
+    response.cache_control.private = True
+    response.cache_control.max_age = 3600
+    return response
 
 
 @bp.get("/brands")
