@@ -6,8 +6,11 @@ management. All database queries use parameterized raw SQL.
 """
 from datetime import date
 from decimal import Decimal, InvalidOperation
+import io
+import uuid
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, send_file, url_for
+from PIL import Image, ImageOps, UnidentifiedImageError
 from psycopg2 import errors
 
 from .auth import admin_required, login_required
@@ -22,6 +25,13 @@ PHOTO_MIMETYPES = {
     ".png": "image/png",
     ".webp": "image/webp",
 }
+ALLOWED_PHOTO_FORMATS = {
+    "JPEG": ".jpg",
+    "PNG": ".png",
+    "WEBP": ".webp",
+}
+MAX_PHOTO_BYTES = 5 * 1024 * 1024
+MAX_PHOTO_DIM = 800
 
 SLOTS = ("Top", "Bottom", "Full body", "Outerwear", "Footwear", "Accessory")
 
@@ -35,7 +45,7 @@ SEASONS = ("Spring", "Summer", "Autumn", "Winter", "All Season")
 WARDROBE_FILTER_SQL = """
     SELECT ci.item_id, ci.name, c.name AS category, c.slot,
            ci.color, ci.brand, ci.season, ci.purchase_price,
-           ci.purchase_date, ci.is_active
+           ci.purchase_date, ci.image_path, ci.is_active
       FROM clothing_items ci
       JOIN categories c ON c.category_id = ci.category_id
      WHERE ci.user_id = %(user_id)s
@@ -144,6 +154,85 @@ def _escape_like(text):
     return f"%{escaped}%"
 
 
+def _safe_upload_path(rel_path):
+    if not rel_path:
+        return None
+    try:
+        target = (BASE_DIR / rel_path).resolve()
+    except (OSError, ValueError):
+        return None
+    if not target.is_relative_to(UPLOADS_DIR):
+        return None
+    return target
+
+
+def _delete_photo_file(rel_path):
+    target = _safe_upload_path(rel_path)
+    if target is None:
+        return
+    try:
+        target.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _process_uploaded_photo(file_storage):
+    if not file_storage or not file_storage.filename:
+        return None, None
+
+    raw = file_storage.stream.read(MAX_PHOTO_BYTES + 1)
+    if not raw:
+        return None, "Uploaded photo file is empty."
+    if len(raw) > MAX_PHOTO_BYTES:
+        return None, "Photo must be 5 MB or smaller."
+
+    try:
+        with Image.open(io.BytesIO(raw)) as img:
+            fmt = img.format
+            if fmt not in ALLOWED_PHOTO_FORMATS:
+                return None, "Upload a JPEG, PNG, or WEBP image."
+            img.load()
+            img = ImageOps.exif_transpose(img)
+            img.thumbnail((MAX_PHOTO_DIM, MAX_PHOTO_DIM), Image.Resampling.LANCZOS)
+
+            buf = io.BytesIO()
+            if fmt == "JPEG":
+                if img.mode != "RGB":
+                    img = img.convert("RGB")
+                img.save(buf, format="JPEG", quality=85, optimize=True)
+            elif fmt == "PNG":
+                if img.mode not in ("RGB", "RGBA", "L", "LA"):
+                    img = img.convert("RGBA" if "transparency" in img.info else "RGB")
+                img.save(buf, format="PNG", optimize=True)
+            else:
+                if img.mode not in ("RGB", "RGBA"):
+                    has_alpha = "transparency" in img.info or img.mode in ("LA", "PA")
+                    img = img.convert("RGBA" if has_alpha else "RGB")
+                img.save(buf, format="WEBP", quality=85)
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError):
+        return None, "Upload a valid JPEG, PNG, or WEBP image."
+
+    return (ALLOWED_PHOTO_FORMATS[fmt], buf.getvalue()), None
+
+
+def _save_photo_bytes(user_id, ext, data):
+    filename = f"{uuid.uuid4()}{ext}"
+    user_dir = UPLOADS_DIR / str(user_id)
+    user_dir.mkdir(parents=True, exist_ok=True)
+    (user_dir / filename).write_bytes(data)
+    return f"uploads/{user_id}/{filename}"
+
+
+def _parse_view(raw):
+    return "table" if (raw or "").strip() == "table" else "cards"
+
+
+def _wardrobe_url(view="cards", **params):
+    if view == "table":
+        params["view"] = "table"
+    return url_for("items.index", **params)
+
+
 def _parse_wardrobe_filters(args, categories):
     valid_cats = {c["category_id"] for c in categories}
     cat_raw = args.get("category_id", "").strip()
@@ -173,9 +262,10 @@ def _parse_wardrobe_filters(args, categories):
     }
 
 
-def _render_wardrobe(conflict_error=None, status_code=200):
+def _render_wardrobe(conflict_error=None, status_code=200, view=None):
     categories = _load_categories()
     filters = _parse_wardrobe_filters(request.args, categories)
+    active_view = _parse_view(view if view is not None else request.args.get("view"))
     rows = query(
         WARDROBE_FILTER_SQL,
         {
@@ -196,6 +286,7 @@ def _render_wardrobe(conflict_error=None, status_code=200):
             colors=COLORS,
             seasons=SEASONS,
             filters=filters,
+            view=active_view,
             conflict_error=conflict_error,
         ),
         status_code,
@@ -325,13 +416,20 @@ def add():
 
     if request.method == "POST":
         form, values, problems = _validate_item_form(request.form, categories, today)
+        photo_payload, photo_error = _process_uploaded_photo(request.files.get("photo"))
+        if photo_error:
+            problems["photo"] = photo_error
+
         if not problems:
+            new_image_path = None
             try:
+                if photo_payload:
+                    new_image_path = _save_photo_bytes(g.user["user_id"], *photo_payload)
                 execute(
                     """INSERT INTO clothing_items
                            (user_id, category_id, name, color, brand, season,
-                            purchase_price, purchase_date)
-                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                            purchase_price, purchase_date, image_path)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                     (
                         g.user["user_id"],
                         values["category_id"],
@@ -341,12 +439,18 @@ def add():
                         values["season"],
                         values["purchase_price"],
                         values["purchase_date"],
+                        new_image_path,
                     ),
                 )
             except errors.CheckViolation:
+                _delete_photo_file(new_image_path)
                 problems["name"] = "Check the entered values and try again."
             except errors.ForeignKeyViolation:
+                _delete_photo_file(new_image_path)
                 problems["category_id"] = "Select a valid category."
+            except Exception:
+                _delete_photo_file(new_image_path)
+                raise
             else:
                 flash("Garment added to your wardrobe.", "success")
                 return redirect(url_for("items.index"))
@@ -362,6 +466,7 @@ def add():
             colors=COLORS,
             seasons=SEASONS,
             today=today.isoformat(),
+            remove_photo=False,
         ),
         status,
     )
@@ -390,6 +495,7 @@ def edit(item_id):
         "purchase_date": item["purchase_date"].isoformat() if item["purchase_date"] else "",
     }
     problems = {}
+    remove_photo = False
 
     if request.method == "POST":
         form, values, problems = _validate_item_form(
@@ -399,8 +505,23 @@ def edit(item_id):
             original_date=item["purchase_date"],
             item_id=item_id,
         )
+        remove_photo = request.form.get("remove_photo") == "1"
+        photo_payload, photo_error = _process_uploaded_photo(request.files.get("photo"))
+        if photo_error:
+            problems["photo"] = photo_error
+
         if not problems:
+            old_image_path = item["image_path"]
+            saved_new_path = None
             try:
+                if photo_payload:
+                    saved_new_path = _save_photo_bytes(g.user["user_id"], *photo_payload)
+                    new_image_path = saved_new_path
+                elif remove_photo:
+                    new_image_path = None
+                else:
+                    new_image_path = old_image_path
+
                 execute(
                     """UPDATE clothing_items
                           SET category_id = %s,
@@ -409,7 +530,8 @@ def edit(item_id):
                               brand = %s,
                               season = %s,
                               purchase_price = %s,
-                              purchase_date = %s
+                              purchase_date = %s,
+                              image_path = %s
                         WHERE item_id = %s AND user_id = %s""",
                     (
                         values["category_id"],
@@ -419,15 +541,23 @@ def edit(item_id):
                         values["season"],
                         values["purchase_price"],
                         values["purchase_date"],
+                        new_image_path,
                         item_id,
                         g.user["user_id"],
                     ),
                 )
             except errors.CheckViolation:
+                _delete_photo_file(saved_new_path)
                 problems["name"] = "Check the entered values and try again."
             except errors.ForeignKeyViolation:
+                _delete_photo_file(saved_new_path)
                 problems["category_id"] = "Select a valid category."
+            except Exception:
+                _delete_photo_file(saved_new_path)
+                raise
             else:
+                if old_image_path and old_image_path != new_image_path:
+                    _delete_photo_file(old_image_path)
                 flash("Garment updated.", "success")
                 return redirect(url_for("items.index"))
 
@@ -443,6 +573,7 @@ def edit(item_id):
             colors=COLORS,
             seasons=SEASONS,
             today=today.isoformat(),
+            remove_photo=remove_photo,
         ),
         status,
     )
@@ -461,7 +592,7 @@ def archive(item_id):
         (item_id, g.user["user_id"]),
     )
     flash(f"'{item['name']}' archived.", "info")
-    return redirect(url_for("items.index"))
+    return redirect(_wardrobe_url(_parse_view(request.form.get("view"))))
 
 
 @bp.post("/<int:item_id>/restore")
@@ -477,17 +608,22 @@ def restore(item_id):
         (item_id, g.user["user_id"]),
     )
     flash(f"'{item['name']}' restored to your active wardrobe.", "success")
-    return redirect(url_for("items.index", status="archived"))
+    return redirect(_wardrobe_url(_parse_view(request.form.get("view")), status="archived"))
 
 
 @bp.post("/<int:item_id>/delete")
 @login_required
 def delete(item_id):
+    view = _parse_view(request.form.get("view"))
     item_name = ""
+    old_image_path = None
     try:
         with transaction() as cur:
             cur.execute(
-                "SELECT item_id, user_id, name FROM clothing_items WHERE item_id = %s FOR UPDATE",
+                """SELECT item_id, user_id, name, image_path
+                     FROM clothing_items
+                    WHERE item_id = %s
+                      FOR UPDATE""",
                 (item_id,),
             )
             item = cur.fetchone()
@@ -496,6 +632,7 @@ def delete(item_id):
             if item["user_id"] != g.user["user_id"]:
                 abort(403)
             item_name = item["name"]
+            old_image_path = item["image_path"]
 
             cur.execute("SELECT 1 FROM item_usage_logs WHERE item_id = %s LIMIT 1", (item_id,))
             has_history = cur.fetchone() is not None
@@ -520,6 +657,7 @@ def delete(item_id):
                             "must keep at least 2 garments. Edit that outfit first or archive instead."
                         ),
                         status_code=409,
+                        view=view,
                     )
 
             cur.execute(
@@ -530,10 +668,12 @@ def delete(item_id):
         return _render_wardrobe(
             conflict_error=f"Cannot delete '{item_name}' because it has wear history — archive instead.",
             status_code=409,
+            view=view,
         )
 
+    _delete_photo_file(old_image_path)
     flash(f"'{item_name}' deleted.", "success")
-    return redirect(url_for("items.index"))
+    return redirect(_wardrobe_url(view))
 
 
 @bp.get("/<int:item_id>/photo")
@@ -548,15 +688,12 @@ def photo(item_id):
         abort(404)
     if item["user_id"] != g.user["user_id"]:
         abort(403)
-    if not item["image_path"]:
-        abort(404)
-
-    target = (BASE_DIR / item["image_path"]).resolve()
-    if not target.is_relative_to(UPLOADS_DIR) or not target.is_file():
+    target = _safe_upload_path(item["image_path"])
+    if target is None or not target.is_file():
         abort(404)
     response = send_file(target, mimetype=PHOTO_MIMETYPES.get(target.suffix.lower()))
     response.cache_control.private = True
-    response.cache_control.max_age = 3600
+    response.cache_control.no_cache = True
     return response
 
 

@@ -6,7 +6,7 @@
     <h1 class="h3 mb-0">Wardrobe breakdown</h1>
     <p class="text-muted mb-0">Category and season value breakdown with ROLLUP subtotals (CQ-07)</p>
   </div>
-  <div class="d-flex gap-2">
+  <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-dark btn-sm" href="{{ url_for('items.brands') }}">Brand analysis</a>
     <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('items.index') }}">Back to wardrobe</a>
   </div>
@@ -29,9 +29,9 @@
 </form>
 
 {% if rows %}
-<div class="table-responsive">
-  <table class="table table-sm bg-white align-middle">
-    <thead class="table-light">
+<div class="table-responsive overflow-x-auto">
+  <table class="table table-sm align-middle">
+    <thead class="table-light text-nowrap">
       <tr>
         <th>Category</th>
         <th>Season</th>
@@ -43,7 +43,7 @@
     </thead>
     <tbody>
     {% for r in rows %}
-      <tr class="{{ 'table-dark fw-bold' if r.is_grand_total else ('table-secondary fw-semibold' if r.is_subtotal else '') }}">
+      <tr class="{{ 'table-dark fw-bold' if r.is_grand_total else ('table-active fw-semibold' if r.is_subtotal else '') }}">
         <td>{{ r.category }}</td>
         <td>{{ r.season }}</td>
         <td class="text-end">{{ r.item_count }}</td>

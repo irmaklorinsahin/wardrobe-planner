@@ -3,12 +3,12 @@
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-md-7 col-lg-6">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <h1 class="h3 mb-0">{{ 'Add garment' if mode == 'add' else 'Edit garment' }}</h1>
       <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('items.index') }}">Back to wardrobe</a>
     </div>
 
-    <form method="post" class="card card-body" novalidate>
+    <form method="post" enctype="multipart/form-data" class="card card-body" novalidate>
       {{ csrf_field() }}
 
       <div class="mb-3">
@@ -76,7 +76,29 @@
         </div>
       </div>
 
-      <div class="d-flex gap-2">
+      <div class="mb-3">
+        <label class="form-label" for="photo">Photo <span class="text-muted">(optional)</span></label>
+        {% if mode == 'edit' and item.image_path %}
+          <div class="mb-2">
+            <div class="border rounded p-2 d-inline-block" style="width: 140px; height: 140px;">
+              <img class="garment-photo"
+                   src="{{ url_for('items.photo', item_id=item.item_id, v=item.image_path.rsplit('/', 1)[-1]) }}"
+                   alt="{{ item.name }}">
+            </div>
+            <div class="form-check mt-2">
+              <input class="form-check-input" type="checkbox" id="remove_photo" name="remove_photo" value="1"
+                     {{ 'checked' if remove_photo }}>
+              <label class="form-check-label" for="remove_photo">Remove current photo</label>
+            </div>
+          </div>
+        {% endif %}
+        <input class="form-control {{ 'is-invalid' if problems.photo }}" id="photo" name="photo"
+               type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+        {% if problems.photo %}<div class="invalid-feedback">{{ problems.photo }}</div>{% endif %}
+        <div class="form-text">JPEG, PNG or WEBP, up to 5 MB.</div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-dark" type="submit">{{ 'Add garment' if mode == 'add' else 'Save changes' }}</button>
         <a class="btn btn-outline-secondary" href="{{ url_for('items.index') }}">Cancel</a>
       </div>
