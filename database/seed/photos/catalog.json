@@ -1,0 +1,1506 @@
+[
+ {
+  "file": "001-tops-pink-blouse.webp",
+  "category": "Tops",
+  "noun": "Blouse",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "eca6677f-0ab4-46a1-9a3f-a4498d3d5a80"
+ },
+ {
+  "file": "002-tops-navy-camisole.webp",
+  "category": "Tops",
+  "noun": "Camisole",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "6ba8aeb1-a812-4bd7-a0b3-d898aebe3400"
+ },
+ {
+  "file": "003-tops-purple-camisole.webp",
+  "category": "Tops",
+  "noun": "Camisole",
+  "color": "Purple",
+  "source": "clothing-dataset",
+  "source_id": "26986b66-c004-46e0-9968-768c1920395f"
+ },
+ {
+  "file": "004-tops-red-camisole.webp",
+  "category": "Tops",
+  "noun": "Camisole",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "6d3a3735-2676-4bdc-86d0-292d27a4ab81"
+ },
+ {
+  "file": "005-tops-brown-cotton-tee.webp",
+  "category": "Tops",
+  "noun": "Cotton Tee",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "e917e5f9-2394-4e18-a69d-bacaa9a6a3a1"
+ },
+ {
+  "file": "006-tops-green-cotton-tee.webp",
+  "category": "Tops",
+  "noun": "Cotton Tee",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "5a8182bf-b422-44b1-96dc-e7e585e5eb11"
+ },
+ {
+  "file": "007-tops-pink-cotton-tee.webp",
+  "category": "Tops",
+  "noun": "Cotton Tee",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "bd6fc5eb-bf25-4339-b55b-22f25bf039c1"
+ },
+ {
+  "file": "008-tops-red-cotton-tee.webp",
+  "category": "Tops",
+  "noun": "Cotton Tee",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "7d2cef93-2a52-4462-9b3c-4571c7cf3e0a"
+ },
+ {
+  "file": "009-tops-yellow-crop-top.webp",
+  "category": "Tops",
+  "noun": "Crop Top",
+  "color": "Yellow",
+  "source": "clothing-dataset",
+  "source_id": "61327eff-6595-4d0e-8e02-84b93f60efae"
+ },
+ {
+  "file": "010-tops-black-halter-top.webp",
+  "category": "Tops",
+  "noun": "Halter Top",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "5d8bacce-65eb-4bff-9f89-3d023d881d37"
+ },
+ {
+  "file": "011-tops-pink-jersey-top.webp",
+  "category": "Tops",
+  "noun": "Jersey Top",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "aa8b8cd6-9979-43cd-9e3a-2fe9a40f62c1"
+ },
+ {
+  "file": "012-tops-white-lace-top.webp",
+  "category": "Tops",
+  "noun": "Lace Top",
+  "color": "White",
+  "source": "clothing-dataset",
+  "source_id": "019a8ba6-9048-40ca-8d2b-c9dfaaa00286"
+ },
+ {
+  "file": "013-tops-black-off-shoulder-top.webp",
+  "category": "Tops",
+  "noun": "Off-Shoulder Top",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "3163669a-a958-45d2-af43-b1fd70d21727"
+ },
+ {
+  "file": "014-tops-black-polo-top.webp",
+  "category": "Tops",
+  "noun": "Polo Top",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "1c0db814-f31c-42e6-a00c-0b18a819bef6"
+ },
+ {
+  "file": "015-tops-blue-polo-top.webp",
+  "category": "Tops",
+  "noun": "Polo Top",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "fe95832e-d72a-43e6-8e47-8aced8140835"
+ },
+ {
+  "file": "016-tops-green-polo-top.webp",
+  "category": "Tops",
+  "noun": "Polo Top",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "bd78442b-6aa4-469f-91e3-f787c09cf814"
+ },
+ {
+  "file": "017-tops-navy-polo-top.webp",
+  "category": "Tops",
+  "noun": "Polo Top",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "62510f59-0273-4ec7-bb75-189b17eef548"
+ },
+ {
+  "file": "018-tops-pink-polo-top.webp",
+  "category": "Tops",
+  "noun": "Polo Top",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "0cab4de0-5818-4680-a00a-35dbc6e95525"
+ },
+ {
+  "file": "019-tops-beige-striped-tee.webp",
+  "category": "Tops",
+  "noun": "Striped Tee",
+  "color": "Beige",
+  "source": "clothing-dataset",
+  "source_id": "ad3e3526-f578-4644-96df-9262ce8ed5e5"
+ },
+ {
+  "file": "020-tops-multicolor-striped-tee.webp",
+  "category": "Tops",
+  "noun": "Striped Tee",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "4a59229a-9898-40e6-9914-a13d9a9cf661"
+ },
+ {
+  "file": "021-shirts-black-blouse.webp",
+  "category": "Shirts",
+  "noun": "Blouse",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "9568b507-e113-4670-ae39-30a444e41cac"
+ },
+ {
+  "file": "022-shirts-multicolor-blouse.webp",
+  "category": "Shirts",
+  "noun": "Blouse",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "0ef80b69-2c18-435d-b091-91f401e01ed4"
+ },
+ {
+  "file": "023-shirts-white-blouse.webp",
+  "category": "Shirts",
+  "noun": "Blouse",
+  "color": "White",
+  "source": "clothing-dataset",
+  "source_id": "d5eeaaed-97fe-4fea-a3cb-17a086cc8167"
+ },
+ {
+  "file": "024-shirts-brown-flannel-shirt.webp",
+  "category": "Shirts",
+  "noun": "Flannel Shirt",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "f0883a37-c8a5-4862-bfab-73f61cec0a04"
+ },
+ {
+  "file": "025-shirts-multicolor-flannel-shirt.webp",
+  "category": "Shirts",
+  "noun": "Flannel Shirt",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "b9549600-56ad-47ac-adcb-82ca5881dcae"
+ },
+ {
+  "file": "026-shirts-white-oxford-shirt.webp",
+  "category": "Shirts",
+  "noun": "Oxford Shirt",
+  "color": "White",
+  "source": "clothing-dataset",
+  "source_id": "68cca66a-f96c-48a1-863c-77455172be43"
+ },
+ {
+  "file": "027-shirts-blue-poplin-shirt.webp",
+  "category": "Shirts",
+  "noun": "Poplin Shirt",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "bb2ba16e-a2e0-4f5b-b9bd-e541cd3ad37a"
+ },
+ {
+  "file": "028-shirts-red-poplin-shirt.webp",
+  "category": "Shirts",
+  "noun": "Poplin Shirt",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "9f41bab0-b7f6-41e3-8482-e0632735eebf"
+ },
+ {
+  "file": "029-shirts-yellow-poplin-shirt.webp",
+  "category": "Shirts",
+  "noun": "Poplin Shirt",
+  "color": "Yellow",
+  "source": "clothing-dataset",
+  "source_id": "ce8e34bd-d8eb-4d1f-8835-187b2c36ddd1"
+ },
+ {
+  "file": "030-shirts-pink-striped-shirt.webp",
+  "category": "Shirts",
+  "noun": "Striped Shirt",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "adf010f4-3f9c-434f-93bb-cbfd6dddf931"
+ },
+ {
+  "file": "031-knitwear-multicolor-fair-isle-sweater.webp",
+  "category": "Knitwear",
+  "noun": "Fair Isle Sweater",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "226616d8-6ace-49c5-a81c-d229b5471351"
+ },
+ {
+  "file": "032-knitwear-green-knit-cardigan.webp",
+  "category": "Knitwear",
+  "noun": "Knit Cardigan",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "a723b30f-a5a7-48c7-8bbb-24bb67a9a804"
+ },
+ {
+  "file": "033-knitwear-pink-knit-cardigan.webp",
+  "category": "Knitwear",
+  "noun": "Knit Cardigan",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "120db955-d975-4be6-b2d8-b09ab17e7b7c"
+ },
+ {
+  "file": "034-knitwear-white-knit-cardigan.webp",
+  "category": "Knitwear",
+  "noun": "Knit Cardigan",
+  "color": "White",
+  "source": "clothing-dataset",
+  "source_id": "7965e4d8-6324-4898-a977-eb9a95b974b4"
+ },
+ {
+  "file": "035-knitwear-red-long-cardigan.webp",
+  "category": "Knitwear",
+  "noun": "Long Cardigan",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "4471dd90-d9b2-4014-a001-1fe2dd006973"
+ },
+ {
+  "file": "036-knitwear-multicolor-rugby-sweater.webp",
+  "category": "Knitwear",
+  "noun": "Rugby Sweater",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "70f0e21f-15d8-47bb-ae36-3b6d84d7f90d"
+ },
+ {
+  "file": "037-knitwear-red-striped-sweater.webp",
+  "category": "Knitwear",
+  "noun": "Striped Sweater",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "29ac1127-df39-48da-ac04-77981dfab4e9"
+ },
+ {
+  "file": "038-knitwear-multicolor-sweater-vest.webp",
+  "category": "Knitwear",
+  "noun": "Sweater Vest",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "6deec63d-f627-4faa-9bfa-c4e0a3af691e"
+ },
+ {
+  "file": "039-knitwear-black-turtleneck.webp",
+  "category": "Knitwear",
+  "noun": "Turtleneck",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "2d2b50e7-cf87-49fb-9981-c0e364005332"
+ },
+ {
+  "file": "040-knitwear-brown-turtleneck.webp",
+  "category": "Knitwear",
+  "noun": "Turtleneck",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "f82e467e-0a95-4534-9120-e19730dc4e73"
+ },
+ {
+  "file": "041-knitwear-yellow-turtleneck.webp",
+  "category": "Knitwear",
+  "noun": "Turtleneck",
+  "color": "Yellow",
+  "source": "clothing-dataset",
+  "source_id": "368ef683-0c8c-4ba1-a73b-d784b851165a"
+ },
+ {
+  "file": "042-knitwear-brown-v-neck-pullover.webp",
+  "category": "Knitwear",
+  "noun": "V-Neck Pullover",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "4c51bd55-f355-4b98-8c83-14e6241a1447"
+ },
+ {
+  "file": "043-knitwear-black-wool-sweater.webp",
+  "category": "Knitwear",
+  "noun": "Wool Sweater",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "23de0982-0629-49e2-b638-dc028f2ca3d0"
+ },
+ {
+  "file": "044-knitwear-grey-wool-sweater.webp",
+  "category": "Knitwear",
+  "noun": "Wool Sweater",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "1a01d836-be46-421a-a86a-52a338eccb17"
+ },
+ {
+  "file": "045-knitwear-navy-wool-sweater.webp",
+  "category": "Knitwear",
+  "noun": "Wool Sweater",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "2b12ad64-97e5-4500-ad2e-f74ea31eacbb"
+ },
+ {
+  "file": "046-knitwear-orange-wool-sweater.webp",
+  "category": "Knitwear",
+  "noun": "Wool Sweater",
+  "color": "Orange",
+  "source": "clothing-dataset",
+  "source_id": "6e4581ed-c575-4d31-8aa4-9814bd6672a3"
+ },
+ {
+  "file": "047-knitwear-yellow-wool-sweater.webp",
+  "category": "Knitwear",
+  "noun": "Wool Sweater",
+  "color": "Yellow",
+  "source": "clothing-dataset",
+  "source_id": "e4a2665e-3479-4890-aec0-fd531c555c97"
+ },
+ {
+  "file": "048-bottoms-grey-a-line-skirt.webp",
+  "category": "Bottoms",
+  "noun": "A-Line Skirt",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "628d1234-90c7-41fd-b761-2697b5b528c9"
+ },
+ {
+  "file": "049-bottoms-navy-a-line-skirt.webp",
+  "category": "Bottoms",
+  "noun": "A-Line Skirt",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "29a50158-569c-4597-ab58-184fa0256c51"
+ },
+ {
+  "file": "050-bottoms-orange-a-line-skirt.webp",
+  "category": "Bottoms",
+  "noun": "A-Line Skirt",
+  "color": "Orange",
+  "source": "clothing-dataset",
+  "source_id": "cf9d6ed6-7325-425e-be2b-bb5a6bc43fbe"
+ },
+ {
+  "file": "051-bottoms-green-cargo-pants.webp",
+  "category": "Bottoms",
+  "noun": "Cargo Pants",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "12f7dcc1-a830-4a57-8d6e-088cb0ae4d08"
+ },
+ {
+  "file": "052-bottoms-beige-chino-pants.webp",
+  "category": "Bottoms",
+  "noun": "Chino Pants",
+  "color": "Beige",
+  "source": "clothing-dataset",
+  "source_id": "59da8ee6-32a7-44f0-abf2-b53b1f6448af"
+ },
+ {
+  "file": "053-bottoms-beige-chino-pants.webp",
+  "category": "Bottoms",
+  "noun": "Chino Pants",
+  "color": "Beige",
+  "source": "clothing-dataset",
+  "source_id": "297b1d2d-70d6-42d9-a6eb-5d28c59f1061"
+ },
+ {
+  "file": "054-bottoms-grey-chino-pants.webp",
+  "category": "Bottoms",
+  "noun": "Chino Pants",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "47106cae-9eee-4147-bcd1-458f2f00fd3d"
+ },
+ {
+  "file": "055-bottoms-orange-chino-pants.webp",
+  "category": "Bottoms",
+  "noun": "Chino Pants",
+  "color": "Orange",
+  "source": "clothing-dataset",
+  "source_id": "f34adafc-ab92-44c2-9bb5-282927505169"
+ },
+ {
+  "file": "056-bottoms-red-chino-pants.webp",
+  "category": "Bottoms",
+  "noun": "Chino Pants",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "6c86fcb8-3bb1-4b70-bf96-b756b992a9f9"
+ },
+ {
+  "file": "057-bottoms-green-chino-shorts.webp",
+  "category": "Bottoms",
+  "noun": "Chino Shorts",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "a1a6c91d-9eb1-4e2f-a5b8-3b7f0a6bf67f"
+ },
+ {
+  "file": "058-bottoms-blue-denim-skirt.webp",
+  "category": "Bottoms",
+  "noun": "Denim Skirt",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "41e11790-a772-47b1-b251-15c3464038b7"
+ },
+ {
+  "file": "059-bottoms-black-leather-skirt.webp",
+  "category": "Bottoms",
+  "noun": "Leather Skirt",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "bb437c07-06e4-4b16-b3aa-8382dd35de0a"
+ },
+ {
+  "file": "060-bottoms-red-leather-skirt.webp",
+  "category": "Bottoms",
+  "noun": "Leather Skirt",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "22d78476-595a-412d-861e-880264696556"
+ },
+ {
+  "file": "061-bottoms-white-midi-skirt.webp",
+  "category": "Bottoms",
+  "noun": "Midi Skirt",
+  "color": "White",
+  "source": "clothing-dataset",
+  "source_id": "ccb57961-f839-44fc-be22-8b8a5944f8b3"
+ },
+ {
+  "file": "062-bottoms-green-mini-skirt.webp",
+  "category": "Bottoms",
+  "noun": "Mini Skirt",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "2a79969e-c45d-432f-a62b-90970e4d909f"
+ },
+ {
+  "file": "063-bottoms-brown-pencil-skirt.webp",
+  "category": "Bottoms",
+  "noun": "Pencil Skirt",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "2001dec1-1e0a-4c11-9d15-120b019b3dea"
+ },
+ {
+  "file": "064-bottoms-multicolor-pencil-skirt.webp",
+  "category": "Bottoms",
+  "noun": "Pencil Skirt",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "12f6208b-331e-4257-bcfe-bb48f8c924aa"
+ },
+ {
+  "file": "065-bottoms-pink-pencil-skirt.webp",
+  "category": "Bottoms",
+  "noun": "Pencil Skirt",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "a122ba8d-6ebe-42f8-8f72-433aa1a6740a"
+ },
+ {
+  "file": "066-bottoms-multicolor-plaid-trousers.webp",
+  "category": "Bottoms",
+  "noun": "Plaid Trousers",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "8a7c9d42-e734-4811-8775-dc0734fa14d1"
+ },
+ {
+  "file": "067-bottoms-yellow-pleated-skirt.webp",
+  "category": "Bottoms",
+  "noun": "Pleated Skirt",
+  "color": "Yellow",
+  "source": "clothing-dataset",
+  "source_id": "7ec3c84f-6c41-40bf-8248-f89846c6be6c"
+ },
+ {
+  "file": "068-bottoms-black-shorts.webp",
+  "category": "Bottoms",
+  "noun": "Shorts",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "6505e289-1236-4675-8430-ebcc52fe4ca6"
+ },
+ {
+  "file": "069-bottoms-pink-slim-trousers.webp",
+  "category": "Bottoms",
+  "noun": "Slim Trousers",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "eaa3318c-3c73-419e-a952-7c9d0ac845d9"
+ },
+ {
+  "file": "070-bottoms-black-tailored-trousers.webp",
+  "category": "Bottoms",
+  "noun": "Tailored Trousers",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "1caba263-088a-448a-be6d-30072c29af09"
+ },
+ {
+  "file": "071-bottoms-blue-tailored-trousers.webp",
+  "category": "Bottoms",
+  "noun": "Tailored Trousers",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "65234af2-8f59-45e7-8454-26de5b7e7e6e"
+ },
+ {
+  "file": "072-bottoms-green-tailored-trousers.webp",
+  "category": "Bottoms",
+  "noun": "Tailored Trousers",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "f86a5843-9501-438a-adfb-f48557a6e5fe"
+ },
+ {
+  "file": "073-bottoms-black-wide-trousers.webp",
+  "category": "Bottoms",
+  "noun": "Wide Trousers",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "53a11bca-e1d7-45a3-8ab0-a17cab3062d1"
+ },
+ {
+  "file": "074-bottoms-brown-wide-trousers.webp",
+  "category": "Bottoms",
+  "noun": "Wide Trousers",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "663c933e-ff70-4221-b3f1-9a4f63f828e8"
+ },
+ {
+  "file": "075-jeans-blue-bootcut-jeans.webp",
+  "category": "Jeans",
+  "noun": "Bootcut Jeans",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "59225f02-287d-4f5a-8b0a-a9749ddd9d9d"
+ },
+ {
+  "file": "076-jeans-blue-mom-jeans.webp",
+  "category": "Jeans",
+  "noun": "Mom Jeans",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "36851ced-845f-467e-9e75-cc414246368f"
+ },
+ {
+  "file": "077-jeans-blue-relaxed-jeans.webp",
+  "category": "Jeans",
+  "noun": "Relaxed Jeans",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "1faab1ac-d8d4-4711-adbb-7812d7513d41"
+ },
+ {
+  "file": "078-jeans-blue-ripped-jeans.webp",
+  "category": "Jeans",
+  "noun": "Ripped Jeans",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "ed0bd341-69e8-4a25-a5e7-11d0976543ca"
+ },
+ {
+  "file": "079-jeans-grey-ripped-jeans.webp",
+  "category": "Jeans",
+  "noun": "Ripped Jeans",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "f2d0654b-aae0-4b40-9e32-50e499c48182"
+ },
+ {
+  "file": "080-jeans-black-slim-jeans.webp",
+  "category": "Jeans",
+  "noun": "Slim Jeans",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "78ddd6f1-8d25-4e0b-b2d7-b28d55c77fe0"
+ },
+ {
+  "file": "081-jeans-grey-slim-jeans.webp",
+  "category": "Jeans",
+  "noun": "Slim Jeans",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "08973288-3d8b-4c07-9f2d-ce1392da54be"
+ },
+ {
+  "file": "082-jeans-navy-slim-jeans.webp",
+  "category": "Jeans",
+  "noun": "Slim Jeans",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "8571627a-1599-4c45-a7c8-aac55576e4b8"
+ },
+ {
+  "file": "083-jeans-blue-straight-jeans.webp",
+  "category": "Jeans",
+  "noun": "Straight Jeans",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "1c9a6bc0-d29e-4e2b-8d00-d19e4d77a380"
+ },
+ {
+  "file": "084-jeans-blue-straight-jeans.webp",
+  "category": "Jeans",
+  "noun": "Straight Jeans",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "d119997f-3466-4948-9aec-7cc2bf5a9acc"
+ },
+ {
+  "file": "085-jeans-navy-straight-jeans.webp",
+  "category": "Jeans",
+  "noun": "Straight Jeans",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "14625df7-84a3-435c-90a7-e57a9dce3888"
+ },
+ {
+  "file": "086-jeans-blue-wide-leg-jeans.webp",
+  "category": "Jeans",
+  "noun": "Wide-Leg Jeans",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "3d7484b1-69da-4e8d-924b-34dba9083e73"
+ },
+ {
+  "file": "087-dresses-navy-collar-dress.webp",
+  "category": "Dresses",
+  "noun": "Collar Dress",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "16740066-3329-4165-884a-25c42814d590"
+ },
+ {
+  "file": "088-dresses-pink-floral-dress.webp",
+  "category": "Dresses",
+  "noun": "Floral Dress",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "9044c1d9-92ae-42aa-adee-4aeb468f6d5b"
+ },
+ {
+  "file": "089-dresses-green-jumpsuit.webp",
+  "category": "Dresses",
+  "noun": "Jumpsuit",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "f22c776b-752d-48a5-a4bd-974c10ca61d9"
+ },
+ {
+  "file": "090-dresses-grey-knit-dress.webp",
+  "category": "Dresses",
+  "noun": "Knit Dress",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "c7e911d6-833f-4fcb-a81e-4e6145abd3b8"
+ },
+ {
+  "file": "091-dresses-white-maxi-dress.webp",
+  "category": "Dresses",
+  "noun": "Maxi Dress",
+  "color": "White",
+  "source": "clothing-dataset",
+  "source_id": "82b68a78-d10f-4e21-b869-73d7a4ddd095"
+ },
+ {
+  "file": "092-dresses-multicolor-midi-dress.webp",
+  "category": "Dresses",
+  "noun": "Midi Dress",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "13a7bfe9-bb57-41a2-867a-149e9d26c93a"
+ },
+ {
+  "file": "093-dresses-purple-shift-dress.webp",
+  "category": "Dresses",
+  "noun": "Shift Dress",
+  "color": "Purple",
+  "source": "clothing-dataset",
+  "source_id": "d52566d2-6cb0-49a6-b5d7-b514298c0b10"
+ },
+ {
+  "file": "094-dresses-red-shift-dress.webp",
+  "category": "Dresses",
+  "noun": "Shift Dress",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "b769e3fb-d74b-4695-9d86-afcc5f533f75"
+ },
+ {
+  "file": "095-dresses-black-skater-dress.webp",
+  "category": "Dresses",
+  "noun": "Skater Dress",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "1c22dfec-9633-4d10-88f5-b6cad5b27dfc"
+ },
+ {
+  "file": "096-dresses-green-slip-dress.webp",
+  "category": "Dresses",
+  "noun": "Slip Dress",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "34118cd8-2498-4965-b7cf-3b50d1d45e22"
+ },
+ {
+  "file": "097-dresses-multicolor-striped-dress.webp",
+  "category": "Dresses",
+  "noun": "Striped Dress",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "d356b8a6-b8bf-4666-81b9-a957aea03f98"
+ },
+ {
+  "file": "098-dresses-blue-sundress.webp",
+  "category": "Dresses",
+  "noun": "Sundress",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "22cc2840-9a64-4d9f-8dbe-00e81fa4b2c1"
+ },
+ {
+  "file": "099-outerwear-beige-blazer.webp",
+  "category": "Outerwear",
+  "noun": "Blazer",
+  "color": "Beige",
+  "source": "clothing-dataset",
+  "source_id": "9733514d-5fff-4f71-a07f-10cdb1a19d4d"
+ },
+ {
+  "file": "100-outerwear-brown-blazer.webp",
+  "category": "Outerwear",
+  "noun": "Blazer",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "e967bd2b-858f-40ed-a8f4-c7b6872fbc8e"
+ },
+ {
+  "file": "101-outerwear-green-blazer.webp",
+  "category": "Outerwear",
+  "noun": "Blazer",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "d1df1763-f51c-4701-9c6b-a76f1b6739e8"
+ },
+ {
+  "file": "102-outerwear-grey-blazer.webp",
+  "category": "Outerwear",
+  "noun": "Blazer",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "644a1b3b-b434-4bbf-8d12-b81dc1a77bd8"
+ },
+ {
+  "file": "103-outerwear-navy-blazer.webp",
+  "category": "Outerwear",
+  "noun": "Blazer",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "e3348ff1-c8b0-47ea-9136-7de3df84c805"
+ },
+ {
+  "file": "104-outerwear-blue-denim-jacket.webp",
+  "category": "Outerwear",
+  "noun": "Denim Jacket",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "1a35c834-092c-4777-947f-566372c0221d"
+ },
+ {
+  "file": "105-outerwear-green-field-jacket.webp",
+  "category": "Outerwear",
+  "noun": "Field Jacket",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "01e4ab4f-6148-4dd7-9a43-df7681fbc71d"
+ },
+ {
+  "file": "106-outerwear-black-jacket.webp",
+  "category": "Outerwear",
+  "noun": "Jacket",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "36840ced-98b7-4585-b165-3d9f8a806117"
+ },
+ {
+  "file": "107-outerwear-orange-jacket.webp",
+  "category": "Outerwear",
+  "noun": "Jacket",
+  "color": "Orange",
+  "source": "clothing-dataset",
+  "source_id": "56669566-8bd7-43ff-bf0a-e9790bb38007"
+ },
+ {
+  "file": "108-outerwear-red-jacket.webp",
+  "category": "Outerwear",
+  "noun": "Jacket",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "7ac30897-8228-4851-8395-ee69dfb37aba"
+ },
+ {
+  "file": "109-outerwear-red-jacket.webp",
+  "category": "Outerwear",
+  "noun": "Jacket",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "459ec559-7f45-4906-95d7-d449d5eadfdf"
+ },
+ {
+  "file": "110-outerwear-yellow-jacket.webp",
+  "category": "Outerwear",
+  "noun": "Jacket",
+  "color": "Yellow",
+  "source": "clothing-dataset",
+  "source_id": "8d985e5b-eba8-4955-a94f-ce133258c52e"
+ },
+ {
+  "file": "111-outerwear-black-leather-jacket.webp",
+  "category": "Outerwear",
+  "noun": "Leather Jacket",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "fec21691-e1e1-40c1-84e3-1ae5d35a67dc"
+ },
+ {
+  "file": "112-outerwear-blue-puffer-jacket.webp",
+  "category": "Outerwear",
+  "noun": "Puffer Jacket",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "fbe119df-fd65-46c0-aab7-f9f5de8878bc"
+ },
+ {
+  "file": "113-outerwear-grey-puffer-vest.webp",
+  "category": "Outerwear",
+  "noun": "Puffer Vest",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "a66afb12-9c7b-4e97-a0f6-194380267554"
+ },
+ {
+  "file": "114-outerwear-navy-puffer-vest.webp",
+  "category": "Outerwear",
+  "noun": "Puffer Vest",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "01e42413-5514-46d0-8e44-8060d5410dee"
+ },
+ {
+  "file": "115-outerwear-red-puffer-vest.webp",
+  "category": "Outerwear",
+  "noun": "Puffer Vest",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "321233fa-1ec7-4411-85d7-5683ec48c9f0"
+ },
+ {
+  "file": "116-outerwear-black-wool-coat.webp",
+  "category": "Outerwear",
+  "noun": "Wool Coat",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "0cb3a527-be77-4ba9-9430-c097a45d4db5"
+ },
+ {
+  "file": "117-outerwear-red-wool-coat.webp",
+  "category": "Outerwear",
+  "noun": "Wool Coat",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "2c1c3c2a-5b22-4133-9509-1877d6a106a0"
+ },
+ {
+  "file": "118-activewear-blue-hoodie.webp",
+  "category": "Activewear",
+  "noun": "Hoodie",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "3e9d7e85-075c-4720-bd0e-7735d30859a1"
+ },
+ {
+  "file": "119-activewear-navy-hoodie.webp",
+  "category": "Activewear",
+  "noun": "Hoodie",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "f82c1af3-04c0-45c8-af77-c0cf2b04b0da"
+ },
+ {
+  "file": "120-activewear-orange-hoodie.webp",
+  "category": "Activewear",
+  "noun": "Hoodie",
+  "color": "Orange",
+  "source": "clothing-dataset",
+  "source_id": "739bafaa-cce9-4322-b16c-21baac21a313"
+ },
+ {
+  "file": "121-activewear-red-hoodie.webp",
+  "category": "Activewear",
+  "noun": "Hoodie",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "7c6b9570-ad01-4bfb-a9de-530c3c9fbdf6"
+ },
+ {
+  "file": "122-activewear-green-joggers.webp",
+  "category": "Activewear",
+  "noun": "Joggers",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "9b94e20c-7ed2-4e8d-a9c2-884e3b685770"
+ },
+ {
+  "file": "123-activewear-grey-joggers.webp",
+  "category": "Activewear",
+  "noun": "Joggers",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "4f240f86-4530-44ad-aae1-4e2d781ad6be"
+ },
+ {
+  "file": "124-activewear-blue-running-shorts.webp",
+  "category": "Activewear",
+  "noun": "Running Shorts",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "927f499a-882b-4e86-82c4-bfd394c01fcf"
+ },
+ {
+  "file": "125-activewear-navy-running-shorts.webp",
+  "category": "Activewear",
+  "noun": "Running Shorts",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "b21eba8d-0bde-44c5-b689-01fbc1ffc4be"
+ },
+ {
+  "file": "126-activewear-pink-running-shorts.webp",
+  "category": "Activewear",
+  "noun": "Running Shorts",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "74222128-e39b-4787-afb2-f88a92b8e537"
+ },
+ {
+  "file": "127-activewear-green-sports-bra.webp",
+  "category": "Activewear",
+  "noun": "Sports Bra",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "cdade857-75fd-4313-bb17-a1facc206b7f"
+ },
+ {
+  "file": "128-activewear-blue-tank-top.webp",
+  "category": "Activewear",
+  "noun": "Tank Top",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "6e69b257-4eaf-4785-95a9-f984ee195f20"
+ },
+ {
+  "file": "129-activewear-black-track-jacket.webp",
+  "category": "Activewear",
+  "noun": "Track Jacket",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "003f4cab-7214-4770-b727-3400d4508741"
+ },
+ {
+  "file": "130-activewear-blue-track-jacket.webp",
+  "category": "Activewear",
+  "noun": "Track Jacket",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "e01b05a4-e4ac-40cb-8049-0a3781971796"
+ },
+ {
+  "file": "131-activewear-navy-track-jacket.webp",
+  "category": "Activewear",
+  "noun": "Track Jacket",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "8f8c07c7-b289-41eb-ac43-9bfb8863e0cb"
+ },
+ {
+  "file": "132-activewear-orange-track-jacket.webp",
+  "category": "Activewear",
+  "noun": "Track Jacket",
+  "color": "Orange",
+  "source": "clothing-dataset",
+  "source_id": "16356499-195f-453c-907a-595872f78f06"
+ },
+ {
+  "file": "133-activewear-black-track-pants.webp",
+  "category": "Activewear",
+  "noun": "Track Pants",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "74e2adaf-72e7-405c-8e79-7dd804353143"
+ },
+ {
+  "file": "134-activewear-blue-training-tee.webp",
+  "category": "Activewear",
+  "noun": "Training Tee",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "af7796ed-3962-4494-bb0e-537e28304544"
+ },
+ {
+  "file": "135-footwear-brown-ankle-boots.webp",
+  "category": "Footwear",
+  "noun": "Ankle Boots",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "2fb68610-0213-47ed-b7a3-f8268ffff8f9"
+ },
+ {
+  "file": "136-footwear-beige-ballet-flats.webp",
+  "category": "Footwear",
+  "noun": "Ballet Flats",
+  "color": "Beige",
+  "source": "clothing-dataset",
+  "source_id": "51c9d43b-439e-4846-882f-8ef26062fcb9"
+ },
+ {
+  "file": "137-footwear-black-ballet-flats.webp",
+  "category": "Footwear",
+  "noun": "Ballet Flats",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "744d66e4-d0cd-4422-9ab5-50f4db15eb7d"
+ },
+ {
+  "file": "138-footwear-white-brogues.webp",
+  "category": "Footwear",
+  "noun": "Brogues",
+  "color": "White",
+  "source": "clothing-dataset",
+  "source_id": "0e6871ee-7246-48ad-a356-a7fdde9878d2"
+ },
+ {
+  "file": "139-footwear-grey-canvas-sneakers.webp",
+  "category": "Footwear",
+  "noun": "Canvas Sneakers",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "38bec7b5-9585-4cee-acb9-dcbb09d0b118"
+ },
+ {
+  "file": "140-footwear-black-derby-shoes.webp",
+  "category": "Footwear",
+  "noun": "Derby Shoes",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "2d77ba82-6ebd-4cb0-8e3b-338414051968"
+ },
+ {
+  "file": "141-footwear-brown-derby-shoes.webp",
+  "category": "Footwear",
+  "noun": "Derby Shoes",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "672924da-6d6a-422c-907d-2b5ba69b0ea7"
+ },
+ {
+  "file": "142-footwear-grey-heeled-boots.webp",
+  "category": "Footwear",
+  "noun": "Heeled Boots",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "206b6566-5e0d-4a73-8117-7f55124f1a95"
+ },
+ {
+  "file": "143-footwear-black-heels.webp",
+  "category": "Footwear",
+  "noun": "Heels",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "4cf8f135-48d4-49e9-9bd6-1c00759b9d3b"
+ },
+ {
+  "file": "144-footwear-red-heels.webp",
+  "category": "Footwear",
+  "noun": "Heels",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "ab70eea8-6103-4dbc-a135-8085d222f03a"
+ },
+ {
+  "file": "145-footwear-brown-hiking-boots.webp",
+  "category": "Footwear",
+  "noun": "Hiking Boots",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "4c471b57-0825-4544-8bc3-6ec241c2baca"
+ },
+ {
+  "file": "146-footwear-beige-loafers.webp",
+  "category": "Footwear",
+  "noun": "Loafers",
+  "color": "Beige",
+  "source": "clothing-dataset",
+  "source_id": "32662cf1-4440-459c-b55c-0ba39b71f768"
+ },
+ {
+  "file": "147-footwear-black-loafers.webp",
+  "category": "Footwear",
+  "noun": "Loafers",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "9a7ca413-4c0a-4800-8f08-95e491336b4d"
+ },
+ {
+  "file": "148-footwear-brown-loafers.webp",
+  "category": "Footwear",
+  "noun": "Loafers",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "711e0925-dba8-410c-9fac-80dc3c31908b"
+ },
+ {
+  "file": "149-footwear-grey-running-shoes.webp",
+  "category": "Footwear",
+  "noun": "Running Shoes",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "e92b0f2e-dbe8-4d22-a26c-8d81640b739b"
+ },
+ {
+  "file": "150-footwear-brown-sandals.webp",
+  "category": "Footwear",
+  "noun": "Sandals",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "2174d585-e8cf-43ce-bb61-de1567c74fd5"
+ },
+ {
+  "file": "151-footwear-green-sandals.webp",
+  "category": "Footwear",
+  "noun": "Sandals",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "17e48b37-4d0f-4899-b506-235cf166c621"
+ },
+ {
+  "file": "152-footwear-grey-sheepskin-boots.webp",
+  "category": "Footwear",
+  "noun": "Sheepskin Boots",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "edaaace7-0a33-49c6-9ed5-1c44e9f02e9d"
+ },
+ {
+  "file": "153-footwear-pink-slides.webp",
+  "category": "Footwear",
+  "noun": "Slides",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "a46832d2-a6fd-43e4-a447-4193f5071789"
+ },
+ {
+  "file": "154-footwear-blue-sneakers.webp",
+  "category": "Footwear",
+  "noun": "Sneakers",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "7bb0226b-f068-4b46-9e40-1e5110319fcd"
+ },
+ {
+  "file": "155-footwear-navy-sneakers.webp",
+  "category": "Footwear",
+  "noun": "Sneakers",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "578688ef-feb7-4890-a256-950e01d6d45e"
+ },
+ {
+  "file": "156-footwear-pink-sneakers.webp",
+  "category": "Footwear",
+  "noun": "Sneakers",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "d4e28f4e-4575-4183-86fd-4c71105bd426"
+ },
+ {
+  "file": "157-footwear-white-sneakers.webp",
+  "category": "Footwear",
+  "noun": "Sneakers",
+  "color": "White",
+  "source": "clothing-dataset",
+  "source_id": "e3f2266a-49db-412e-99ab-a57cb0b226e7"
+ },
+ {
+  "file": "158-bags-blue-canvas-backpack.webp",
+  "category": "Bags",
+  "noun": "Canvas Backpack",
+  "color": "Blue",
+  "source": "pexels",
+  "source_id": "13870707"
+ },
+ {
+  "file": "159-bags-pink-canvas-backpack.webp",
+  "category": "Bags",
+  "noun": "Canvas Backpack",
+  "color": "Pink",
+  "source": "pexels",
+  "source_id": "8266907"
+ },
+ {
+  "file": "160-bags-green-handbag.webp",
+  "category": "Bags",
+  "noun": "Handbag",
+  "color": "Green",
+  "source": "pexels",
+  "source_id": "22432980"
+ },
+ {
+  "file": "161-bags-pink-handbag.webp",
+  "category": "Bags",
+  "noun": "Handbag",
+  "color": "Pink",
+  "source": "pexels",
+  "source_id": "22432987"
+ },
+ {
+  "file": "162-bags-pink-handbag.webp",
+  "category": "Bags",
+  "noun": "Handbag",
+  "color": "Pink",
+  "source": "pexels",
+  "source_id": "22432983"
+ },
+ {
+  "file": "163-bags-beige-leather-tote.webp",
+  "category": "Bags",
+  "noun": "Leather Tote",
+  "color": "Beige",
+  "source": "pexels",
+  "source_id": "36364966"
+ },
+ {
+  "file": "164-bags-black-leather-tote.webp",
+  "category": "Bags",
+  "noun": "Leather Tote",
+  "color": "Black",
+  "source": "pexels",
+  "source_id": "26736140"
+ },
+ {
+  "file": "165-bags-brown-leather-tote.webp",
+  "category": "Bags",
+  "noun": "Leather Tote",
+  "color": "Brown",
+  "source": "pexels",
+  "source_id": "27100523"
+ },
+ {
+  "file": "166-bags-brown-leather-tote.webp",
+  "category": "Bags",
+  "noun": "Leather Tote",
+  "color": "Brown",
+  "source": "pexels",
+  "source_id": "10919291"
+ },
+ {
+  "file": "167-bags-beige-shoulder-bag.webp",
+  "category": "Bags",
+  "noun": "Shoulder Bag",
+  "color": "Beige",
+  "source": "pexels",
+  "source_id": "22434782"
+ },
+ {
+  "file": "168-bags-black-shoulder-bag.webp",
+  "category": "Bags",
+  "noun": "Shoulder Bag",
+  "color": "Black",
+  "source": "pexels",
+  "source_id": "17152271"
+ },
+ {
+  "file": "169-bags-green-shoulder-bag.webp",
+  "category": "Bags",
+  "noun": "Shoulder Bag",
+  "color": "Green",
+  "source": "pexels",
+  "source_id": "23223830"
+ },
+ {
+  "file": "170-bags-beige-tote.webp",
+  "category": "Bags",
+  "noun": "Tote",
+  "color": "Beige",
+  "source": "pexels",
+  "source_id": "22434765"
+ },
+ {
+  "file": "171-bags-blue-tote.webp",
+  "category": "Bags",
+  "noun": "Tote",
+  "color": "Blue",
+  "source": "pexels",
+  "source_id": "36364967"
+ },
+ {
+  "file": "172-bags-grey-tote.webp",
+  "category": "Bags",
+  "noun": "Tote",
+  "color": "Grey",
+  "source": "pexels",
+  "source_id": "36367488"
+ },
+ {
+  "file": "173-bags-red-tote.webp",
+  "category": "Bags",
+  "noun": "Tote",
+  "color": "Red",
+  "source": "pexels",
+  "source_id": "22432994"
+ },
+ {
+  "file": "174-accessories-blue-baseball-cap.webp",
+  "category": "Accessories",
+  "noun": "Baseball Cap",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "5f36ec16-d10a-4952-bba7-bcf2923ca5f6"
+ },
+ {
+  "file": "175-accessories-green-baseball-cap.webp",
+  "category": "Accessories",
+  "noun": "Baseball Cap",
+  "color": "Green",
+  "source": "clothing-dataset",
+  "source_id": "f7536e56-4e2a-4fd6-b92b-70a4243bf86f"
+ },
+ {
+  "file": "176-accessories-navy-baseball-cap.webp",
+  "category": "Accessories",
+  "noun": "Baseball Cap",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "5e6fbee0-4783-4744-a6ba-e37a56e7d347"
+ },
+ {
+  "file": "177-accessories-orange-baseball-cap.webp",
+  "category": "Accessories",
+  "noun": "Baseball Cap",
+  "color": "Orange",
+  "source": "clothing-dataset",
+  "source_id": "4976873a-5058-45f9-b994-3d79868533a8"
+ },
+ {
+  "file": "178-accessories-red-baseball-cap.webp",
+  "category": "Accessories",
+  "noun": "Baseball Cap",
+  "color": "Red",
+  "source": "clothing-dataset",
+  "source_id": "5dd38f14-8fcc-415c-a07f-6712df46ac4c"
+ },
+ {
+  "file": "179-accessories-white-baseball-cap.webp",
+  "category": "Accessories",
+  "noun": "Baseball Cap",
+  "color": "White",
+  "source": "clothing-dataset",
+  "source_id": "216ddb53-2a80-4218-99b0-b5b721744fc3"
+ },
+ {
+  "file": "180-accessories-yellow-baseball-cap.webp",
+  "category": "Accessories",
+  "noun": "Baseball Cap",
+  "color": "Yellow",
+  "source": "clothing-dataset",
+  "source_id": "e9df3017-1c35-4754-9e1c-efcb34c6d064"
+ },
+ {
+  "file": "181-accessories-blue-beanie.webp",
+  "category": "Accessories",
+  "noun": "Beanie",
+  "color": "Blue",
+  "source": "clothing-dataset",
+  "source_id": "29e0414f-80ca-432c-a9c0-3427298c245a"
+ },
+ {
+  "file": "182-accessories-brown-beanie.webp",
+  "category": "Accessories",
+  "noun": "Beanie",
+  "color": "Brown",
+  "source": "clothing-dataset",
+  "source_id": "6c2f18d0-30ff-468c-a470-39c65abf4851"
+ },
+ {
+  "file": "183-accessories-grey-beanie.webp",
+  "category": "Accessories",
+  "noun": "Beanie",
+  "color": "Grey",
+  "source": "clothing-dataset",
+  "source_id": "7cd2e634-94bf-43f8-a95b-a840e7f79bf1"
+ },
+ {
+  "file": "184-accessories-multicolor-beanie.webp",
+  "category": "Accessories",
+  "noun": "Beanie",
+  "color": "Multicolor",
+  "source": "clothing-dataset",
+  "source_id": "7bfaa9c2-d467-4627-9ff4-233075aa65d4"
+ },
+ {
+  "file": "185-accessories-navy-beanie.webp",
+  "category": "Accessories",
+  "noun": "Beanie",
+  "color": "Navy",
+  "source": "clothing-dataset",
+  "source_id": "26fca408-4412-466b-972a-3a160051534a"
+ },
+ {
+  "file": "186-accessories-pink-beanie.webp",
+  "category": "Accessories",
+  "noun": "Beanie",
+  "color": "Pink",
+  "source": "clothing-dataset",
+  "source_id": "8a123238-58ae-43bc-91ef-63c2a34df63f"
+ },
+ {
+  "file": "187-accessories-black-leather-gloves.webp",
+  "category": "Accessories",
+  "noun": "Leather Gloves",
+  "color": "Black",
+  "source": "clothing-dataset",
+  "source_id": "38812460-06ed-4c16-9b1a-ca5cde602611"
+ },
+ {
+  "file": "188-accessories-beige-sun-hat.webp",
+  "category": "Accessories",
+  "noun": "Sun Hat",
+  "color": "Beige",
+  "source": "clothing-dataset",
+  "source_id": "c3215af0-fe2f-49df-9c25-01e24d2a84bf"
+ }
+]
