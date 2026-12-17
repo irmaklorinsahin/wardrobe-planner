@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Manage Categories{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <div>
     <h1 class="h3 mb-0">Clothing categories</h1>
     <p class="text-muted mb-0">Global categories used across all wardrobes (Admin only)</p>
@@ -15,9 +15,9 @@
 
 <div class="row g-3">
   <div class="col-lg-8">
-    <div class="table-responsive">
-      <table class="table table-sm table-striped bg-white align-middle">
-        <thead>
+    <div class="table-responsive overflow-x-auto">
+      <table class="table table-sm table-striped align-middle">
+        <thead class="text-nowrap">
           <tr>
             <th>Name</th>
             <th>Slot</th>
@@ -50,7 +50,7 @@
   <div class="col-lg-4">
     <form method="post" action="{{ url_for('items.categories') }}" class="card card-body" novalidate>
       {{ csrf_field() }}
-      <h2 class="h5 mb-3">Add category</h2>
+      <h5 class="mb-3">Add category</h5>
 
       <div class="mb-3">
         <label class="form-label" for="name">Name</label>
