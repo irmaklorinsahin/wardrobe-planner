@@ -378,12 +378,18 @@ def outfit_action(outfit_id):
                         SELECT 1
                         FROM wear_logs
                         WHERE outfit_id = %s
-                    ) AS has_history
-                """, (outfit_id,))
+                    ) AS has_history,
+                    EXISTS (
+                        SELECT 1
+                        FROM wardrobe_plans
+                        WHERE outfit_id = %s
+                          AND planned_date < user_today(%s)
+                    ) AS has_past_plans
+                """, (outfit_id, outfit_id, user_id))
 
-                has_history = cur.fetchone()["has_history"]
+                history = cur.fetchone()
 
-                if has_history:
+                if history["has_history"] or history["has_past_plans"]:
                     cur.execute("""
                         DELETE FROM wardrobe_plans
                         WHERE outfit_id = %s
@@ -398,7 +404,7 @@ def outfit_action(outfit_id):
                     """, (outfit_id,))
 
                     message = (
-                        "Outfit archived because it has wear history."
+                        "Outfit archived because it has wear history or past plans."
                     )
 
                 else:
