@@ -45,6 +45,10 @@ CATEGORY_SPECS = {
     "Accessories": (6, (200, 1500), ("All Season", "Winter", "Summer")),
 }
 
+# Every Activewear garment has the slot Top. These are worn as bottoms, so they are stored
+# under Bottoms; otherwise Mix & Match and the outfit seed would use them as a top.
+SPORT_BOTTOMS = {"Joggers", "Running Shorts", "Track Pants"}
+
 
 def _load_catalog():
     entries = json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
@@ -123,7 +127,8 @@ def seed_items(ctx):
             if entry is None:
                 break
             used_files.add(entry["file"])
-            row, copy_pair = _make_item(rng, user, cat_ids[actual_cat], actual_cat, entry, ctx.today)
+            stored_cat = "Bottoms" if entry["noun"] in SPORT_BOTTOMS else actual_cat
+            row, copy_pair = _make_item(rng, user, cat_ids[stored_cat], actual_cat, entry, ctx.today)
             rows.append(row)
             copies.append(copy_pair)
 
