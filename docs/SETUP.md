@@ -46,9 +46,11 @@ pgAdmin → Servers → PostgreSQL → right-click **Databases → Create → Da
 ## 6. Build tables + sample data, start the app
 ```powershell
 python -m scripts.init_db
+python -m scripts.seed
 python run.py
 ```
-Open http://127.0.0.1:5000 — you should see "Connected to wardrobe_planner" and the table list.
+Open http://127.0.0.1:5000 — you should see the FiveFits welcome page.
+The database connection and the row count of every table are on `/admin/status` (log in as an admin).
 
 ## Problems
 | Message | Fix |
