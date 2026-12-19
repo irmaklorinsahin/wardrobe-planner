@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}My Outfits{% endblock %}
@@ -15,6 +14,11 @@
     <a href="{{ url_for('outfits.mix_match') }}"
        class="btn btn-outline-dark">
         Mix &amp; Match
+    </a>
+
+    <a href="{{ url_for('outfits.overview') }}"
+       class="btn btn-outline-dark">
+        Outfit Overview
     </a>
 
     <a href="{{ url_for('outfits.report') }}"
