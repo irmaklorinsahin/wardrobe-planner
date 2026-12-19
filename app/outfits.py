@@ -137,6 +137,10 @@ def outfit_form(outfit_id=None):
         if outfit is None:
             abort(403)
 
+        if outfit["is_archived"]:
+            flash("Archived outfits cannot be edited.", "warning")
+            return redirect(url_for("outfits.detail", outfit_id=outfit_id))
+
         selected_ids = [
             row["item_id"]
             for row in query("""
