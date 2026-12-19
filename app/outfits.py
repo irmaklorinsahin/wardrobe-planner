@@ -120,7 +120,13 @@ def edit(outfit_id):
     return outfit_form(outfit_id)
 
 
-def outfit_form(outfit_id=None):
+@bp.route("/mix-match", methods=["GET", "POST"])
+@login_required
+def mix_match():
+    return outfit_form(mix_match=True)
+
+
+def outfit_form(outfit_id=None, mix_match=False):
     user_id = g.user["user_id"]
     outfit = None
     selected_ids = []
@@ -183,18 +189,34 @@ def outfit_form(outfit_id=None):
                     )
 
                 cur.execute("""
-                    SELECT item_id
-                    FROM clothing_items
-                    WHERE user_id = %s
-                      AND is_active = TRUE
-                      AND item_id = ANY(%s)
-                    FOR UPDATE
+                    SELECT ci.item_id, c.slot
+                    FROM clothing_items ci
+                    JOIN categories c ON c.category_id = ci.category_id
+                    WHERE ci.user_id = %s
+                      AND ci.is_active = TRUE
+                      AND ci.item_id = ANY(%s)
+                    FOR UPDATE OF ci
                 """, (user_id, selected_ids))
 
-                if len(cur.fetchall()) != len(selected_ids):
+                selected_garments = cur.fetchall()
+                if len(selected_garments) != len(selected_ids):
                     raise ValueError(
                         "Select only your own active garments."
                     )
+
+                if mix_match:
+                    slots = [row["slot"] for row in selected_garments]
+                    layout = request.form.get("layout")
+                    required = {
+                        "separates": {"Top", "Bottom", "Footwear"},
+                        "full_body": {"Full body", "Footwear"},
+                    }.get(layout)
+                    if (required is None
+                            or len(slots) != len(set(slots))
+                            or not required.issubset(slots)
+                            or not set(slots).issubset(
+                                required | {"Outerwear", "Accessory"})):
+                        raise ValueError("Choose one garment for each required slot.")
 
                 if occasion_id is not None:
                     cur.execute("""
@@ -271,7 +293,7 @@ def outfit_form(outfit_id=None):
             error = "The outfit could not be saved. Please try again."
 
     garments = query("""
-        SELECT ci.item_id, ci.name, ci.color,
+        SELECT ci.item_id, ci.name, ci.color, ci.image_path,
                c.name AS category_name, c.slot
         FROM clothing_items ci
         JOIN categories c
@@ -290,7 +312,7 @@ def outfit_form(outfit_id=None):
     """, (user_id,))
 
     return render_template(
-        "outfits/form.html",
+        "outfits/mix_match.html" if mix_match else "outfits/form.html",
         outfit=outfit,
         title=title,
         description=description,
