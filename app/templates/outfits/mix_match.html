@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Mix &amp; Match{% endblock %}
+
+{% block content %}
+<style>
+    .mix-match-builder { max-width: 600px; margin-inline: auto; }
+    .mix-match-builder .mix-board { width: 100%; max-width: 360px; padding: 1rem; }
+    .mix-match-builder .mix-board:hover { transform: none; }
+    .mix-match-builder .mix-row { gap: .5rem; }
+    .mix-match-builder .mix-slot[hidden], .mix-match-builder .mix-row[hidden] { display: none; }
+    .mix-match-builder .mix-preview { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+    .mix-match-builder .mix-row .mix-piece {
+        width: min(100%, 190px);
+        height: 140px;
+        aspect-ratio: auto;
+        margin-inline: auto;
+        object-fit: contain;
+    }
+    .mix-match-builder .mix-piece[hidden] { display: none; }
+</style>
+
+<h1 class="mb-3">Mix &amp; Match</h1>
+<a href="{{ url_for('outfits.index') }}"
+   class="btn btn-outline-secondary mb-3">Back to outfits</a>
+
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ error }}</div>
+{% endif %}
+
+<form method="post" class="mix-match-builder">
+    {{ csrf_field() }}
+
+    <div class="mb-3">
+        <label for="layout" class="form-label">Outfit type</label>
+        <select name="layout" id="layout" class="form-select">
+            <option value="separates"
+                {% if request.form.get('layout') == 'separates' %}selected{% endif %}>
+                Top + Bottom
+            </option>
+            <option value="full_body"
+                {% if request.form.get('layout') == 'full_body' %}selected{% endif %}>
+                Full body
+            </option>
+        </select>
+    </div>
+
+    <div class="mix-board card card-body mx-auto mb-4 text-center">
+        {% for slot in ['Outerwear', 'Top', 'Full body', 'Bottom', 'Footwear', 'Accessory'] %}
+        <div class="mb-3 mix-slot" data-slot="{{ slot }}">
+            <div class="fw-semibold mb-1">{{ slot }}</div>
+            <div class="mix-row">
+                <button type="button" class="btn btn-outline-dark mix-arrow p-0 flex-shrink-0"
+                        data-step="-1" aria-label="Previous {{ slot }}">‹</button>
+
+                <div class="mix-preview">
+                    <img class="garment-photo mix-piece" alt="" hidden>
+                    <div class="mix-placeholder text-muted small"></div>
+                    <div class="mix-name small fw-semibold" aria-live="polite"></div>
+                    <div class="mix-color small text-muted"></div>
+                </div>
+
+                <button type="button" class="btn btn-outline-dark mix-arrow p-0 flex-shrink-0"
+                        data-step="1" aria-label="Next {{ slot }}">›</button>
+            </div>
+            <input type="hidden" name="item_ids" disabled>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="mix-warning" class="alert alert-warning" role="status" hidden></div>
+    <noscript><p class="alert alert-warning">Enable JavaScript to use Mix &amp; Match.</p></noscript>
+
+    <div class="card card-body mb-3">
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" name="title" id="title" class="form-control"
+                   maxlength="100" value="{{ title }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Description (optional)</label>
+            <textarea name="description" id="description" class="form-control"
+                      maxlength="500" rows="3">{{ description }}</textarea>
+        </div>
+        <div>
+            <label for="occasion_id" class="form-label">Occasion</label>
+            <select name="occasion_id" id="occasion_id" class="form-select">
+                <option value="">No occasion</option>
+                {% for occasion in occasions %}
+                <option value="{{ occasion.occasion_id }}"
+                    {% if occasion_id == occasion.occasion_id %}selected{% endif %}>
+                    {{ occasion.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <button id="mix-save" type="submit" class="btn btn-dark" disabled>Save Outfit</button>
+        <a href="{{ url_for('outfits.index') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+<script>
+(() => {
+    // The server supplies only this user's active garments.
+    const garments = [
+        {% for garment in garments %}
+        {
+            id: {{ garment.item_id|tojson }},
+            name: {{ garment.name|tojson }},
+            color: {{ (garment.color or '')|tojson }},
+            slot: {{ garment.slot|tojson }},
+            photo: {{ (url_for('items.photo', item_id=garment.item_id) if garment.image_path else none)|tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const selected = {{ selected_ids|tojson }};
+    const isPost = {{ (request.method == 'POST')|tojson }};
+    const layout = document.getElementById('layout');
+    const save = document.getElementById('mix-save');
+    const warning = document.getElementById('mix-warning');
+    const panels = new Map();
+
+    document.querySelectorAll('.mix-slot').forEach(row => {
+        const slot = row.dataset.slot;
+        const optional = slot === 'Outerwear' || slot === 'Accessory';
+        const items = garments.filter(garment => garment.slot === slot);
+        if (optional) items.unshift(null);
+        const restored = items.findIndex(item => item && selected.includes(item.id));
+        const panel = {row, slot, items, optional, index: restored >= 0 ? restored :
+            (optional && !isPost && items.length > 1 ? 1 : 0)};
+        panels.set(slot, panel);
+
+        row.querySelectorAll('[data-step]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (panel.items.length < 2) return;
+                panel.index = (panel.index + Number(button.dataset.step) +
+                               panel.items.length) % panel.items.length;
+                render();
+            });
+        });
+
+        const photo = row.querySelector('img');
+        photo.addEventListener('error', () => {
+            photo.hidden = true;
+            row.querySelector('.mix-placeholder').hidden = false;
+            row.querySelector('.mix-placeholder').textContent = 'No photo';
+        });
+    });
+
+    if (!isPost && (!panels.get('Top').items.length || !panels.get('Bottom').items.length)
+            && panels.get('Full body').items.length) {
+        layout.value = 'full_body';
+    }
+
+    function render() {
+        const fullBody = layout.value === 'full_body';
+        const missing = [];
+
+        panels.forEach(panel => {
+            const {row, slot, items, optional, index} = panel;
+            const visible = fullBody ? !['Top', 'Bottom'].includes(slot)
+                : slot !== 'Full body';
+            row.hidden = !visible;
+
+            const item = items[index];
+            const input = row.querySelector('input');
+            input.disabled = !visible || !item;
+            input.value = item ? item.id : '';
+
+            if (!visible) return;
+            if (!item && !optional) missing.push(slot);
+
+            const photo = row.querySelector('img');
+            const placeholder = row.querySelector('.mix-placeholder');
+            if (item && item.photo) {
+                photo.alt = item.name;
+                if (photo.getAttribute('src') !== item.photo) {
+                    photo.hidden = false;
+                    placeholder.hidden = true;
+                    photo.src = item.photo;
+                }
+            } else {
+                photo.hidden = true;
+                photo.removeAttribute('src');
+                placeholder.hidden = false;
+                placeholder.textContent = item ? 'No photo' :
+                    optional ? 'Not selected' : 'No available garments';
+            }
+
+            row.querySelector('.mix-name').textContent = item ? item.name : '';
+            row.querySelector('.mix-color').textContent = item ? item.color : '';
+            row.querySelectorAll('[data-step]').forEach(button => {
+                button.disabled = items.length < 2;
+            });
+        });
+
+        save.disabled = missing.length > 0;
+        warning.hidden = missing.length === 0;
+        warning.textContent = missing.length ?
+            'Missing garments: ' + missing.join(', ') +
+            '. Add them in your wardrobe or choose another outfit type.' : '';
+    }
+
+    layout.addEventListener('change', render);
+    render();
+})();
+</script>
+{% endblock %}
