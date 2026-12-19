@@ -26,6 +26,7 @@ PHASES = [
     ("1 insert", [users.seed_users,               # Irmak
                   occasions.seed_occasions,       # Dilem
                   items.seed_items,               # Can
+                  items.seed_demo_photos,         # Can (photos for demo users 2, 3, 6)
                   outfits.seed_outfits,           # Hiranur
                   plans.seed_plans,               # Zeynep
                   occasions.seed_wear_logs,       # Dilem

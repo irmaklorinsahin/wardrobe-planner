@@ -177,3 +177,47 @@ def archive_items(ctx):
         (selected,),
     )
     return {"clothing_items": ctx.cur.rowcount}
+
+
+# Photos for the hand-written garments of the demo users (database/seed/05_clothing_items.sql).
+# Only image_path changes; the rows themselves stay as the SQL seed creates them.
+DEMO_PHOTOS = {
+    (2, "White Basic Tee"): "demo/demo-tops-white-basic-tee.webp",
+    (2, "Cream Knit Cardigan"): "034-knitwear-white-knit-cardigan.webp",
+    (2, "Blue Straight Jeans"): "083-jeans-blue-straight-jeans.webp",
+    (2, "Beige Trench Coat"): "demo/demo-outerwear-beige-trench-coat.webp",
+    (2, "White Sneakers"): "157-footwear-white-sneakers.webp",
+    (3, "Light Blue Shirt"): "027-shirts-blue-poplin-shirt.webp",
+    (3, "Black Tailored Pants"): "070-bottoms-black-tailored-trousers.webp",
+    (3, "Black Midi Dress"): "095-dresses-black-skater-dress.webp",
+    (3, "Black Leather Loafers"): "147-footwear-black-loafers.webp",
+    (3, "Brown Tote Bag"): "165-bags-brown-leather-tote.webp",
+    (6, "Navy Polo Shirt"): "017-tops-navy-polo-top.webp",
+    (6, "Grey Slim Jeans"): "081-jeans-grey-slim-jeans.webp",
+    (6, "Black Bomber Jacket"): "demo/demo-outerwear-black-bomber-jacket.webp",
+    (6, "White Running Shoes"): "157-footwear-white-sneakers.webp",
+    (6, "Red Wool Scarf"): "demo/demo-accessories-red-wool-scarf.webp",
+}
+
+
+def seed_demo_photos(ctx):
+    """Phase 1: give the demo users' garments a photo so their wardrobes are not empty cards."""
+    cur = ctx.cur
+    rows = fetch_rows(
+        cur,
+        """SELECT item_id, user_id, name FROM clothing_items
+            WHERE user_id = ANY(%s) AND image_path IS NULL""",
+        (sorted({uid for uid, _ in DEMO_PHOTOS}),),
+    )
+    updated = 0
+    for item_id, user_id, name in rows:
+        file = DEMO_PHOTOS.get((user_id, name))
+        if file is None:
+            continue
+        image_path = f"uploads/{user_id}/demo-{item_id}.webp"
+        dst = UPLOADS_DIR / str(user_id) / f"demo-{item_id}.webp"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(CATALOG_DIR / file, dst)
+        cur.execute("UPDATE clothing_items SET image_path = %s WHERE item_id = %s", (image_path, item_id))
+        updated += 1
+    return {"clothing_items photos": updated}

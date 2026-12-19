@@ -193,3 +193,15 @@
 | 186 | Accessories | Pink | Beanie | clothing-dataset `8a123238-58ae-43bc-91ef-63c2a34df63f` |
 | 187 | Accessories | Black | Leather Gloves | clothing-dataset `38812460-06ed-4c16-9b1a-ca5cde602611` |
 | 188 | Accessories | Beige | Sun Hat | clothing-dataset `c3215af0-fe2f-49df-9c25-01e24d2a84bf` |
+
+## Extra photos for the demo accounts (`demo/`)
+
+Only used for the hand-written garments of the demo users in `database/seed/05_clothing_items.sql`
+(see `seed_demo_photos` in `scripts/seed/items.py`); the Faker seed does not pick them.
+
+| File | Item | Source |
+|---|---|---|
+| demo-tops-white-basic-tee.webp | White Basic Tee | clothing-dataset `8b0136d2-76ca-4f53-93cf-cfb94b1a8622` |
+| demo-outerwear-beige-trench-coat.webp | Beige Trench Coat | clothing-dataset `60923f19-292b-4523-a5ac-48339d155a0d` |
+| demo-outerwear-black-bomber-jacket.webp | Black Bomber Jacket | clothing-dataset `446df066-edee-4c69-90d7-5013bcc72cf2` |
+| demo-accessories-red-wool-scarf.webp | Red Wool Scarf | "Pretty red scarf" by Stacy Spensley, https://www.flickr.com/photos/21001756@N06/2208533538 - CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/); background removed, rotated and resized |

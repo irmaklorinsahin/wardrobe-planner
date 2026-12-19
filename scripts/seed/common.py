@@ -13,7 +13,8 @@ Every seed function receives one Context object (ctx):
 
 Only the generated users (ctx.new_users) get garments, outfits, plans and wears.
 The hand-counted demo accounts (user_id 1-6) are left exactly as database/seed/
-creates them, so the CRUD and CQ results in the repository stay checkable.
+creates them, so the CRUD and CQ results in the repository stay checkable
+(only their garments get a photo file, see items.seed_demo_photos).
 """
 import random
 from dataclasses import dataclass, field
