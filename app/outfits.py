@@ -57,9 +57,39 @@ def index():
         "view": view,
     })
 
+    # Fetch the garments for the displayed outfits in wearing order, once.
+    outfit_previews = {}
+    if outfits:
+        preview_items = query("""
+            SELECT oi.outfit_id, ci.item_id, ci.name, ci.image_path
+            FROM outfit_items oi
+            JOIN outfits o ON o.outfit_id = oi.outfit_id
+            JOIN clothing_items ci ON ci.item_id = oi.item_id
+            JOIN categories c ON c.category_id = ci.category_id
+            WHERE o.user_id = %s AND ci.user_id = %s
+              AND oi.outfit_id = ANY(%s)
+            ORDER BY oi.outfit_id,
+                     CASE c.slot
+                         WHEN 'Outerwear' THEN 1
+                         WHEN 'Top' THEN 2
+                         WHEN 'Full body' THEN 2
+                         WHEN 'Bottom' THEN 3
+                         WHEN 'Footwear' THEN 4
+                         WHEN 'Accessory' THEN 5
+                         ELSE 6
+                     END,
+                     ci.item_id
+        """, (user_id, user_id, [o["outfit_id"] for o in outfits]))
+
+        for garment in preview_items:
+            preview = outfit_previews.setdefault(garment["outfit_id"], [])
+            if len(preview) < 4:
+                preview.append(garment)
+
     return render_template(
         "outfits/index.html",
         outfits=outfits,
+        outfit_previews=outfit_previews,
         occasions=occasions,
         view=view,
         occasion_id=occasion_id,
@@ -84,7 +114,7 @@ def detail(outfit_id):
         abort(403)
 
     garments = query("""
-        SELECT ci.item_id, ci.name, ci.color,
+        SELECT ci.item_id, ci.name, ci.color, ci.image_path,
                ci.brand, ci.season, ci.is_active,
                c.name AS category_name, c.slot
         FROM outfit_items oi

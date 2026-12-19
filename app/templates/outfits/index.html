@@ -63,6 +63,27 @@
     {% for outfit in outfits %}
     <div class="col-12 col-md-6 col-lg-4">
         <div class="card h-100 shadow-sm">
+            {% set preview = outfit_previews.get(outfit.outfit_id, []) %}
+            {% if preview|selectattr('image_path')|list %}
+            <div class="d-flex flex-column align-items-center gap-1 py-2">
+                {% for garment in preview %}
+                    {% if garment.image_path %}
+                    <img class="garment-photo"
+                         src="{{ url_for('items.photo', item_id=garment.item_id) }}"
+                         alt="{{ garment.name }}" title="{{ garment.name }}"
+                         style="width: 64px; height: 64px;" loading="lazy">
+                    {% else %}
+                    <div class="border rounded d-flex align-items-center justify-content-center text-muted small text-center"
+                         style="width: 64px; height: 64px;" title="{{ garment.name }}">
+                        No photo
+                    </div>
+                    {% endif %}
+                {% endfor %}
+                {% if outfit.garment_count > preview|length %}
+                <span class="small text-muted">+{{ outfit.garment_count - preview|length }}</span>
+                {% endif %}
+            </div>
+            {% endif %}
             <div class="card-body">
 
                 <h5 class="card-title">{{ outfit.title }}</h5>
