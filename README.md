@@ -70,13 +70,14 @@ run.py               starts the development server
 
 ## Database
 
-Ten tables (ER diagram: [docs/er_diagram.png](docs/er_diagram.png)), created in this order by `init_db`:
+Ten tables (ER diagram in Chen notation: [docs/er_diagram_chen.png](docs/er_diagram_chen.png); the crow's-foot
+diagram from Milestone 2 is [docs/er_diagram.png](docs/er_diagram.png)), created in this order by `init_db`:
 
 | # | Table | Purpose |
 |---|---|---|
 | 00 | `app_today()` | "today" in Europe/Istanbul, used by date rules |
 | 01 | users | accounts and roles; trigger **T1** keeps at least one admin |
-| 02 | user_profiles | optional 1:1 profile (bio, style, sizes) |
+| 02 | user_profiles | optional 1:1 profile (bio, style, sizes, colour theme) |
 | 03 | categories | global garment categories managed by the admin |
 | 04 | occasions | 8 global occasions + each user's own |
 | 05 | clothing_items | each user's garments |

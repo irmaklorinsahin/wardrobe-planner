@@ -47,11 +47,18 @@ ROLLBACK;
 INSERT INTO users (username, email, password_hash)
 VALUES ('IRMAK', 'other@fivefits.test', 'demo-hash');
 
--- Trigger T1: the last admin cannot be demoted
+-- Trigger T1: the last admin cannot be demoted or deleted.
+-- The generated sample data has a second admin, so every other admin is demoted first.
+-- The last statement before ROLLBACK must fail with WP409; then run ROLLBACK to undo everything.
+BEGIN;
+UPDATE users SET role = 'user' WHERE role = 'admin' AND username <> 'admin';
 UPDATE users SET role = 'user' WHERE username = 'admin';
+ROLLBACK;
 
--- Trigger T1: the last admin cannot be deleted
+BEGIN;
+UPDATE users SET role = 'user' WHERE role = 'admin' AND username <> 'admin';
 DELETE FROM users WHERE username = 'admin';
+ROLLBACK;
 
 -- Shoe size must be between 30 and 50
 UPDATE user_profiles SET shoe_size = 60 WHERE user_id = 2;
