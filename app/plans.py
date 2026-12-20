@@ -351,6 +351,7 @@ LAUNDRY_SQL = """
         l.log_id,
         l.item_id,
         c.name,
+        c.image_path,
         l.worn_date,
         l.is_washed
     FROM item_usage_logs AS l
@@ -377,6 +378,15 @@ UPDATE_WASHED_SQL = """
     WHERE l.item_id = c.item_id
         AND l.log_id = %s
         AND c.user_id = %s
+"""
+MARK_ALL_WASHED_SQL = """
+    UPDATE item_usage_logs AS l
+    SET is_washed = TRUE
+    FROM clothing_items AS c
+    WHERE l.item_id = c.item_id
+        AND l.item_id = %s
+        AND c.user_id = %s
+        AND l.is_washed = FALSE
 """
 
 ITEM_OWNER_SQL = """
@@ -456,6 +466,37 @@ def update_washed(log_id):
     flash("Laundry status updated.", "success")
     return redirect(url_for("plans.laundry"))
 
+@bp.route("/laundry/items/<int:item_id>/wash-all",
+          methods=["POST"])
+@login_required
+def mark_all_washed(item_id):
+    user_id = g.user["user_id"]
+
+    with transaction() as cur:
+        cur.execute("""
+            SELECT user_id
+            FROM clothing_items
+            WHERE item_id = %s
+            FOR UPDATE
+        """, (item_id,))
+
+        item = cur.fetchone()
+
+        if item is None:
+            abort(404)
+
+        if item["user_id"] != user_id:
+            abort(403)
+
+        cur.execute(
+            MARK_ALL_WASHED_SQL,
+            (item_id, user_id)
+        )
+
+    flash("All usage records for this garment are washed.",
+          "success")
+
+    return redirect(url_for("plans.laundry"))
 
 @bp.route("/items/<int:item_id>/history")
 @login_required
