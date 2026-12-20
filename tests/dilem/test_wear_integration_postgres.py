@@ -165,7 +165,7 @@ class WearIntegrationTest(unittest.TestCase):
             response = self.client().get("/plans/")
             self.assertEqual(response.status_code, 200)
             self.assertRegex(response.get_data(as_text=True),
-                             rf'Everyday Casual</small>\s*<span [^>]+>{status}</span>\s*'
+                             rf'(?s)Everyday Casual</small>\s*(?:<div class="d-flex.*?</div>\s*)?<span [^>]+>{status}</span>\s*'
                              r'<div class="small text-muted">\s*Casual outfit')
 
         check("Planned")

@@ -48,10 +48,10 @@
 </div>
 
 <div class="table-responsive">
-    <table class="table table-bordered bg-white"
+    <table class="table table-bordered"
            style="table-layout: fixed; min-width: 700px;">
 
-        <thead class="table-light">
+        <thead>
             <tr>
                 {% for day in
                     ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}
@@ -75,6 +75,16 @@
                             <div class="border rounded p-1 mt-2">
 
                                 <small>{{ plan.title }}</small>
+                                <div class="d-flex flex-wrap gap-1 my-1">
+                                    {% for garment in outfit_previews.get(plan.outfit_id, []) %}
+                                        <img class="garment-photo"
+                                             src="{{ url_for('items.photo', item_id=garment.item_id) }}"
+                                             alt="{{ garment.name }}"
+                                             title="{{ garment.name }}"
+                                             style="width: 30px; height: 30px; object-fit: contain;"
+                                             loading="lazy">
+                                    {% endfor %}
+                                </div>
 
                                 {% if plan.status == "Worn" %}
                                     <span class="badge bg-success">Worn</span>
@@ -91,6 +101,36 @@
                                         {{ plan.notes }}
                                     </div>
                                 {% endif %}
+                                {% if plan.planned_date <= today
+                                    and plan.status != "Worn"
+                                    and plan.is_saved
+                                    and not plan.is_archived %}
+
+                                  <form method="post"
+                                        action="{{ url_for('occasions.record_wear') }}"
+                                        class="mt-2">
+
+                                      {{ csrf_field() }}
+
+                                      <input type="hidden"
+                                             name="outfit_id"
+                                             value="{{ plan.outfit_id }}">
+
+                                      <input type="hidden"
+                                             name="worn_date"
+                                             value="{{ plan.planned_date }}">
+
+                                      <input type="hidden"
+                                             name="notes"
+                                             value="{{ plan.notes or '' }}">
+
+                                      <button class="btn btn-sm btn-outline-dark">
+                                          Mark as worn
+                                      </button>
+
+                                  </form>
+
+                              {% endif %}
 
                                 {% if plan.planned_date >= today %}
 
