@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Wear history{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='occasions.css') }}">
 <h1>Wear history</h1>
 <a class="btn btn-outline-dark mb-3" href="{{ url_for('occasions.index') }}">Occasions</a>
 {% if not can_record %}
@@ -29,9 +30,9 @@
   </form>
 {% endif %}
 <h2 class="h4">Daily history</h2>
-<div class="table-responsive">
+<div class="table-responsive overflow-x-auto mb-3" tabindex="0" role="region" aria-label="Daily wear history">
 <table class="table align-middle">
-  <thead><tr><th>Date</th><th>Outfit</th><th>Occasion</th><th>Days since last wear</th><th>Notes</th><th>Actions</th></tr></thead>
+  <thead class="text-nowrap"><tr><th><span class="text-body">Date</span></th><th><span class="text-body">Outfit</span></th><th><span class="text-body">Occasion</span></th><th><span class="text-body">Days since last wear</span></th><th><span class="text-body">Notes</span></th><th><span class="text-body">Actions</span></th></tr></thead>
   <tbody>
   {% for row in history %}
     <tr>
@@ -42,7 +43,7 @@
       <td>
         <form class="d-flex gap-2" method="post" action="{{ url_for('occasions.change_wear', wear_id=row.wear_id, action='notes') }}">
           {{ csrf_field() }}
-          <input class="form-control form-control-sm" name="notes" aria-label="Notes for {{ row.title }} on {{ row.worn_date }}" value="{{ row.notes or '' }}" maxlength="255">
+          <input class="form-control form-control-sm occasion-table-field" name="notes" aria-label="Notes for {{ row.title }} on {{ row.worn_date }}" value="{{ row.notes or '' }}" maxlength="255">
           <button class="btn btn-sm btn-outline-dark">Save</button>
         </form>
       </td>
@@ -60,9 +61,9 @@
 </table>
 </div>
 <h2 class="h4">Monthly summary</h2>
-<div class="table-responsive">
+<div class="table-responsive overflow-x-auto" tabindex="0" role="region" aria-label="Monthly wear summary">
 <table class="table">
-  <thead><tr><th>Month</th><th>Outfit</th><th>Wears</th><th>Average gap (days)</th><th>Longest gap (days)</th></tr></thead>
+  <thead class="text-nowrap"><tr><th><span class="text-body">Month</span></th><th><span class="text-body">Outfit</span></th><th><span class="text-body">Wears</span></th><th><span class="text-body">Average gap (days)</span></th><th><span class="text-body">Longest gap (days)</span></th></tr></thead>
   <tbody>
   {% for row in monthly %}
     <tr>

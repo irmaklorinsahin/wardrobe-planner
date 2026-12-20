@@ -1,0 +1,4 @@
+/* Keep descriptions and editable notes readable in scrollable occasion tables. */
+.occasion-table-field {
+  min-width: 12rem;
+}

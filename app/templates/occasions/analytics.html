@@ -3,9 +3,9 @@
 {% block content %}
 <h1>Occasion analysis</h1>
 <a class="btn btn-outline-dark mb-3" href="{{ url_for('occasions.index') }}">Occasions</a>
-<div class="table-responsive">
+<div class="table-responsive overflow-x-auto" tabindex="0" role="region" aria-label="Occasion analysis">
 <table class="table">
-  <thead><tr><th>Rank</th><th>Occasion</th><th>Saved outfits</th><th>Favorite rate</th><th>Wears</th><th>Avg. cost per wear (TRY)</th></tr></thead>
+  <thead class="text-nowrap"><tr><th><span class="text-body">Rank</span></th><th><span class="text-body">Occasion</span></th><th><span class="text-body">Saved outfits</span></th><th><span class="text-body">Favorite rate</span></th><th><span class="text-body">Wears</span></th><th><span class="text-body">Avg. cost per wear (TRY)</span></th></tr></thead>
   <tbody>
   {% for row in rows %}
     <tr>

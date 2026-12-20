@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ 'Global occasions' if global_only else 'Occasions' }}{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='occasions.css') }}">
 <h1>{{ 'Global occasions' if global_only else 'Occasions' }}</h1>
 <div class="d-flex flex-wrap gap-2 mb-3">
   <a class="btn btn-dark" href="{{ url_for('occasions.add_global' if global_only else 'occasions.add') }}">Add occasion</a>
@@ -12,15 +13,15 @@
     <a class="btn btn-outline-dark" href="{{ url_for('occasions.analytics') }}">Occasion analysis</a>
   {% endif %}
 </div>
-<div class="table-responsive">
+<div class="table-responsive overflow-x-auto" tabindex="0" role="region" aria-label="Occasion list">
 <table class="table align-middle">
-  <thead><tr><th>Name</th><th>Scope</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+  <thead class="text-nowrap"><tr><th><span class="text-body">Name</span></th><th><span class="text-body">Scope</span></th><th><span class="text-body">Description</span></th><th><span class="text-body">Status</span></th><th><span class="text-body">Actions</span></th></tr></thead>
   <tbody>
   {% for row in occasions %}
     <tr>
       <td>{{ row.name }}</td>
       <td>{{ 'Global' if row.user_id is none else 'Personal' }}</td>
-      <td>{{ row.description or '—' }}</td>
+      <td class="text-wrap text-break occasion-table-field">{{ row.description or '—' }}</td>
       <td>{{ 'Active' if row.is_active else 'Inactive' }}</td>
       <td>
       {% if row.user_id == g.user.user_id or (row.user_id is none and g.user.role == 'admin') %}
