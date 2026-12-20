@@ -1,0 +1,62 @@
+                                                           version                                                           |              now              | app_today  | current_setting 
+-----------------------------------------------------------------------------------------------------------------------------+-------------------------------+------------+-----------------
+ PostgreSQL 19.0 (Homebrew) on aarch64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.4.2), 64-bit | 2026-12-19 18:04:22.740475+03 | 2026-12-19 | Europe/Istanbul
+(1 row)
+
+ demo_occasions 
+----------------
+             13
+(1 row)
+
+ demo_wears 
+------------
+         13
+(1 row)
+
+ changed_occasions 
+-------------------
+                 0
+(1 row)
+
+ changed_wears 
+---------------
+             0
+(1 row)
+
+ generated | past | matched 
+-----------+------+---------
+ f         |    4 |       2
+ t         |  400 |     200
+(2 rows)
+
+ bad_snapshot | future_seed | future_local | before_registration |    min     |    max     
+--------------+-------------+--------------+---------------------+------------+------------
+            0 |           0 |            0 |                   0 | 2025-12-19 | 2026-12-19
+(1 row)
+
+ missing | extra | conflicts | before_purchase | covered 
+---------+-------+-----------+-----------------+---------
+       0 |     0 |         0 |               0 |    1500
+(1 row)
+
+ occasion_id | user_id | role | outfits | wears 
+-------------+---------+------+---------+-------
+          33 |      44 | user |       1 |     4
+(1 row)
+
+ user_id | items 
+---------+-------
+      40 |    28
+      12 |    28
+      41 |    28
+      39 |    28
+(4 rows)
+
+ user_id | wears 
+---------+-------
+      12 |    80
+      40 |    76
+      44 |    73
+      28 |    67
+(4 rows)
+
