@@ -20,8 +20,8 @@
 </div>
 
 <div class="table-responsive">
-    <table class="table table-bordered table-hover bg-white">
-        <thead class="table-light">
+    <table class="table table-bordered table-hover">
+        <thead>
             <tr>
                 <th>Garment</th>
                 <th>Worn date</th>
@@ -34,7 +34,18 @@
         <tbody>
             {% for log in logs %}
                 <tr>
-                    <td>{{ log.name }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if log.image_path %}
+                                <img class="garment-photo"
+                                     src="{{ url_for('items.photo', item_id=log.item_id) }}"
+                                     alt="{{ log.name }}"
+                                     style="width: 50px; height: 50px; object-fit: contain;"
+                                     loading="lazy">
+                            {% endif %}
+                            <span>{{ log.name }}</span>
+                        </div>
+                    </td>
                     <td>{{ log.worn_date }}</td>
 
                     <td>
@@ -50,6 +61,7 @@
                     </td>
 
                     <td>
+                        {% if log.is_washed %}
                         <form method="post"
                               action="{{ url_for('plans.update_washed', log_id=log.log_id) }}">
 
@@ -57,12 +69,23 @@
 
                             <input type="hidden"
                                    name="is_washed"
-                                   value="{{ 'false' if log.is_washed else 'true' }}">
+                                   value="false">
 
                             <button class="btn btn-sm btn-outline-dark">
-                                {{ 'Mark unwashed' if log.is_washed else 'Mark washed' }}
+                                Mark unwashed
                             </button>
                         </form>
+                    {% else %}
+                        <form method="post"
+                              action="{{ url_for('plans.mark_all_washed', item_id=log.item_id) }}">
+
+                            {{ csrf_field() }}
+
+                            <button class="btn btn-sm btn-outline-dark">
+                                Mark all washed
+                            </button>
+                        </form>
+                    {% endif %}
                     </td>
 
                     <td>
