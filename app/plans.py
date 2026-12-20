@@ -23,6 +23,8 @@ CALENDAR_SQL = """
         p.plan_id,
         p.outfit_id,
         o.title,
+        o.is_saved,
+        o.is_archived,
         p.planned_date,
         p.notes,
         CASE
@@ -39,6 +41,36 @@ CALENDAR_SQL = """
     WHERE o.user_id = %s
         AND p.planned_date BETWEEN %s AND %s
     ORDER BY p.planned_date, o.title
+"""
+
+CALENDAR_PHOTOS_SQL = """
+    SELECT
+        oi.outfit_id,
+        c.item_id,
+        c.name,
+        c.image_path
+    FROM outfit_items AS oi
+    JOIN outfits AS o
+        ON oi.outfit_id = o.outfit_id
+    JOIN clothing_items AS c
+        ON oi.item_id = c.item_id
+    JOIN categories AS cat
+        ON c.category_id = cat.category_id
+    WHERE o.user_id = %s
+        AND c.user_id = %s
+        AND oi.outfit_id = ANY(%s)
+        AND c.image_path IS NOT NULL
+    ORDER BY oi.outfit_id,
+        CASE cat.slot
+            WHEN 'Outerwear' THEN 1
+            WHEN 'Top' THEN 2
+            WHEN 'Full body' THEN 2
+            WHEN 'Bottom' THEN 3
+            WHEN 'Footwear' THEN 4
+            WHEN 'Accessory' THEN 5
+            ELSE 6
+        END,
+        c.item_id
 """
 
 SAVED_OUTFITS_SQL = """
@@ -127,6 +159,29 @@ def index():
         (today, g.user["user_id"], first_day, last_day)
     )
 
+    # Garment photos for calendar outfits
+    outfit_previews = {}
+
+    if plans:
+        user_id = g.user["user_id"]
+
+        outfit_ids = list({
+            plan["outfit_id"] for plan in plans
+        })
+
+        garments = query(
+            CALENDAR_PHOTOS_SQL,
+            (user_id, user_id, outfit_ids)
+        )
+
+        for garment in garments:
+            preview = outfit_previews.setdefault(
+                garment["outfit_id"], []
+            )
+
+            if len(preview) < 4:
+                preview.append(garment)
+
     plans_by_day = {}
 
     for plan in plans:
@@ -139,6 +194,7 @@ def index():
         "plans/index.html",
         weeks=weeks,
         plans_by_day=plans_by_day,
+        outfit_previews=outfit_previews,
         month=first_day.isoformat()[:7],
         month_name=calendar.month_name[month_number],
         year=year,
