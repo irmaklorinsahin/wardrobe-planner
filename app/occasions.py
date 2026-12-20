@@ -141,14 +141,23 @@ def _occasion_form(occasion_id=None, global_scope=False):
     owner = row["user_id"]
     destination = "occasions.global_index" if owner is None else "occasions.index"
     if request.method == "GET":
-        return render_template("occasions/form.html", row=row, destination=destination)
+        return render_template("occasions/form.html", row=row, destination=destination,
+                               field_errors={})
 
-    name = request.form.get("name", "").strip()
-    description = request.form.get("description", "").strip()
-    row = dict(row, name=name, description=description)
-    if not name or len(name) > 40 or len(description) > 255:
-        flash("Enter a name of 1–40 characters and a description of at most 255 characters.", "danger")
-        return render_template("occasions/form.html", row=row, destination=destination), 400
+    row = dict(row, name=request.form.get("name", ""),
+               description=request.form.get("description", ""))
+    name = row["name"].strip()
+    description = row["description"].strip()
+    field_errors = {}
+    if not name:
+        field_errors["name"] = "Enter an occasion name."
+    elif len(name) > 40:
+        field_errors["name"] = "Enter a name of at most 40 characters."
+    if len(description) > 255:
+        field_errors["description"] = "Enter a description of at most 255 characters."
+    if "name" in field_errors:
+        return render_template("occasions/form.html", row=row, destination=destination,
+                               field_errors=field_errors), 400
 
     try:
         with transaction() as cur:
@@ -166,6 +175,9 @@ def _occasion_form(occasion_id=None, global_scope=False):
             """, (name, occasion_id, owner, owner))
             if cur.fetchone():
                 raise errors.UniqueViolation()
+            if field_errors:
+                return render_template("occasions/form.html", row=row, destination=destination,
+                                       field_errors=field_errors), 400
             if occasion_id is None:
                 cur.execute("INSERT INTO occasions (user_id, name, description) VALUES (%s, %s, %s)",
                             (owner, name, description or None))
@@ -173,8 +185,10 @@ def _occasion_form(occasion_id=None, global_scope=False):
                 cur.execute("UPDATE occasions SET name = %s, description = %s WHERE occasion_id = %s",
                             (name, description or None, occasion_id))
     except errors.UniqueViolation:
-        flash("That occasion name is already in use.", "danger")
-        return render_template("occasions/form.html", row=row, destination=destination), 409
+        field_errors["name"] = "That occasion name is already in use."
+        status = 400 if "description" in field_errors else 409
+        return render_template("occasions/form.html", row=row, destination=destination,
+                               field_errors=field_errors), status
 
     flash("Occasion saved.", "success")
     return redirect(url_for(destination))

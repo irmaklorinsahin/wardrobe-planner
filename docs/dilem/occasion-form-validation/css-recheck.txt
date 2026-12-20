@@ -1,0 +1,55 @@
+Chrome 159.0.8154.108
+green 1280 personal-list 200 {'theme': 'green', 'bootstrap': True, 'viewport': 1280, 'document': 1280, 'main': 1134, 'mainClient': 1134, 'tables': [{'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}], 'fields': [], 'heading': 'Occasions'}
+green 1280 personal-list CSS verified, min width 192px, fields 9
+green 1280 global-list 200 {'theme': 'green', 'bootstrap': True, 'viewport': 1280, 'document': 1280, 'main': 1134, 'mainClient': 1134, 'tables': [{'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}], 'fields': [], 'heading': 'Global occasions'}
+green 1280 global-list CSS verified, min width 192px, fields 8
+green 1280 wear-history 200 {'theme': 'green', 'bootstrap': True, 'viewport': 1280, 'document': 1280, 'main': 1134, 'mainClient': 1134, 'tables': [{'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}, {'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}], 'fields': [], 'heading': 'Wear history'}
+green 1280 wear-history CSS verified, min width 192px, fields 6 note edit verified
+green 375 personal-list 200 {'theme': 'green', 'bootstrap': True, 'viewport': 375, 'document': 375, 'main': 369, 'mainClient': 369, 'tables': [{'client': 312, 'scroll': 600, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Occasions'}
+green 375 personal-list CSS verified, min width 192px, fields 9
+green 375 global-list 200 {'theme': 'green', 'bootstrap': True, 'viewport': 375, 'document': 375, 'main': 369, 'mainClient': 369, 'tables': [{'client': 312, 'scroll': 587, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Global occasions'}
+green 375 global-list CSS verified, min width 192px, fields 8
+green 375 wear-history 200 {'theme': 'green', 'bootstrap': True, 'viewport': 375, 'document': 375, 'main': 369, 'mainClient': 369, 'tables': [{'client': 312, 'scroll': 760, 'overflow': 'auto', 'scrollable': True}, {'client': 312, 'scroll': 510, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Wear history'}
+green 375 wear-history CSS verified, min width 192px, fields 6 note edit verified
+green 390 personal-list 200 {'theme': 'green', 'bootstrap': True, 'viewport': 390, 'document': 390, 'main': 384, 'mainClient': 384, 'tables': [{'client': 327, 'scroll': 600, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Occasions'}
+green 390 personal-list CSS verified, min width 192px, fields 9
+green 390 global-list 200 {'theme': 'green', 'bootstrap': True, 'viewport': 390, 'document': 390, 'main': 384, 'mainClient': 384, 'tables': [{'client': 327, 'scroll': 587, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Global occasions'}
+green 390 global-list CSS verified, min width 192px, fields 8
+green 390 wear-history 200 {'theme': 'green', 'bootstrap': True, 'viewport': 390, 'document': 390, 'main': 384, 'mainClient': 384, 'tables': [{'client': 327, 'scroll': 760, 'overflow': 'auto', 'scrollable': True}, {'client': 327, 'scroll': 510, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Wear history'}
+green 390 wear-history CSS verified, min width 192px, fields 6 note edit verified
+pink 1280 personal-list 200 {'theme': 'pink', 'bootstrap': True, 'viewport': 1280, 'document': 1280, 'main': 1134, 'mainClient': 1134, 'tables': [{'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}], 'fields': [], 'heading': 'Occasions'}
+pink 1280 personal-list CSS verified, min width 192px, fields 9
+pink 1280 global-list 200 {'theme': 'pink', 'bootstrap': True, 'viewport': 1280, 'document': 1280, 'main': 1134, 'mainClient': 1134, 'tables': [{'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}], 'fields': [], 'heading': 'Global occasions'}
+pink 1280 global-list CSS verified, min width 192px, fields 8
+pink 1280 wear-history 200 {'theme': 'pink', 'bootstrap': True, 'viewport': 1280, 'document': 1280, 'main': 1134, 'mainClient': 1134, 'tables': [{'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}, {'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}], 'fields': [], 'heading': 'Wear history'}
+pink 1280 wear-history CSS verified, min width 192px, fields 6 note edit verified
+pink 375 personal-list 200 {'theme': 'pink', 'bootstrap': True, 'viewport': 375, 'document': 375, 'main': 369, 'mainClient': 369, 'tables': [{'client': 312, 'scroll': 600, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Occasions'}
+pink 375 personal-list CSS verified, min width 192px, fields 9
+pink 375 global-list 200 {'theme': 'pink', 'bootstrap': True, 'viewport': 375, 'document': 375, 'main': 369, 'mainClient': 369, 'tables': [{'client': 312, 'scroll': 587, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Global occasions'}
+pink 375 global-list CSS verified, min width 192px, fields 8
+pink 375 wear-history 200 {'theme': 'pink', 'bootstrap': True, 'viewport': 375, 'document': 375, 'main': 369, 'mainClient': 369, 'tables': [{'client': 312, 'scroll': 760, 'overflow': 'auto', 'scrollable': True}, {'client': 312, 'scroll': 510, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Wear history'}
+pink 375 wear-history CSS verified, min width 192px, fields 6 note edit verified
+pink 390 personal-list 200 {'theme': 'pink', 'bootstrap': True, 'viewport': 390, 'document': 390, 'main': 384, 'mainClient': 384, 'tables': [{'client': 327, 'scroll': 600, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Occasions'}
+pink 390 personal-list CSS verified, min width 192px, fields 9
+pink 390 global-list 200 {'theme': 'pink', 'bootstrap': True, 'viewport': 390, 'document': 390, 'main': 384, 'mainClient': 384, 'tables': [{'client': 327, 'scroll': 587, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Global occasions'}
+pink 390 global-list CSS verified, min width 192px, fields 8
+pink 390 wear-history 200 {'theme': 'pink', 'bootstrap': True, 'viewport': 390, 'document': 390, 'main': 384, 'mainClient': 384, 'tables': [{'client': 327, 'scroll': 760, 'overflow': 'auto', 'scrollable': True}, {'client': 327, 'scroll': 510, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Wear history'}
+pink 390 wear-history CSS verified, min width 192px, fields 6 note edit verified
+dark 1280 personal-list 200 {'theme': 'dark', 'bootstrap': True, 'viewport': 1280, 'document': 1280, 'main': 1134, 'mainClient': 1134, 'tables': [{'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}], 'fields': [], 'heading': 'Occasions'}
+dark 1280 personal-list CSS verified, min width 192px, fields 9
+dark 1280 global-list 200 {'theme': 'dark', 'bootstrap': True, 'viewport': 1280, 'document': 1280, 'main': 1134, 'mainClient': 1134, 'tables': [{'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}], 'fields': [], 'heading': 'Global occasions'}
+dark 1280 global-list CSS verified, min width 192px, fields 8
+dark 1280 wear-history 200 {'theme': 'dark', 'bootstrap': True, 'viewport': 1280, 'document': 1280, 'main': 1134, 'mainClient': 1134, 'tables': [{'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}, {'client': 1077, 'scroll': 1077, 'overflow': 'auto', 'scrollable': False}], 'fields': [], 'heading': 'Wear history'}
+dark 1280 wear-history CSS verified, min width 192px, fields 6 note edit verified
+dark 375 personal-list 200 {'theme': 'dark', 'bootstrap': True, 'viewport': 375, 'document': 375, 'main': 369, 'mainClient': 369, 'tables': [{'client': 312, 'scroll': 600, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Occasions'}
+dark 375 personal-list CSS verified, min width 192px, fields 9
+dark 375 global-list 200 {'theme': 'dark', 'bootstrap': True, 'viewport': 375, 'document': 375, 'main': 369, 'mainClient': 369, 'tables': [{'client': 312, 'scroll': 587, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Global occasions'}
+dark 375 global-list CSS verified, min width 192px, fields 8
+dark 375 wear-history 200 {'theme': 'dark', 'bootstrap': True, 'viewport': 375, 'document': 375, 'main': 369, 'mainClient': 369, 'tables': [{'client': 312, 'scroll': 760, 'overflow': 'auto', 'scrollable': True}, {'client': 312, 'scroll': 510, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Wear history'}
+dark 375 wear-history CSS verified, min width 192px, fields 6 note edit verified
+dark 390 personal-list 200 {'theme': 'dark', 'bootstrap': True, 'viewport': 390, 'document': 390, 'main': 384, 'mainClient': 384, 'tables': [{'client': 327, 'scroll': 600, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Occasions'}
+dark 390 personal-list CSS verified, min width 192px, fields 9
+dark 390 global-list 200 {'theme': 'dark', 'bootstrap': True, 'viewport': 390, 'document': 390, 'main': 384, 'mainClient': 384, 'tables': [{'client': 327, 'scroll': 587, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Global occasions'}
+dark 390 global-list CSS verified, min width 192px, fields 8
+dark 390 wear-history 200 {'theme': 'dark', 'bootstrap': True, 'viewport': 390, 'document': 390, 'main': 384, 'mainClient': 384, 'tables': [{'client': 327, 'scroll': 760, 'overflow': 'auto', 'scrollable': True}, {'client': 327, 'scroll': 510, 'overflow': 'auto', 'scrollable': True}], 'fields': [], 'heading': 'Wear history'}
+dark 390 wear-history CSS verified, min width 192px, fields 6 note edit verified

@@ -2,15 +2,21 @@
 {% block title %}{{ 'Edit' if row.occasion_id is defined else 'Add' }} occasion{% endblock %}
 {% block content %}
 <h1>{{ 'Edit' if row.occasion_id is defined else 'Add' }} {{ 'global' if row.user_id is none else 'personal' }} occasion</h1>
-<form method="post">
+<form method="post" novalidate>
   {{ csrf_field() }}
   <div class="mb-3">
     <label class="form-label" for="name">Name</label>
-    <input class="form-control" id="name" name="name" required maxlength="40" value="{{ row.name }}">
+    <input class="form-control{% if field_errors.name %} is-invalid{% endif %}" id="name" name="name" required maxlength="40" value="{{ row.name }}"{% if field_errors.name %} aria-invalid="true" aria-describedby="name-error"{% endif %}>
+    {% if field_errors.name %}
+      <div class="invalid-feedback" id="name-error">{{ field_errors.name }}</div>
+    {% endif %}
   </div>
   <div class="mb-3">
     <label class="form-label" for="description">Description</label>
-    <textarea class="form-control" id="description" name="description" maxlength="255">{{ row.description or '' }}</textarea>
+    <textarea class="form-control rounded-3{% if field_errors.description %} is-invalid{% endif %}" id="description" name="description" maxlength="255" rows="4"{% if field_errors.description %} aria-invalid="true" aria-describedby="description-error"{% endif %}>{{ row.description or '' }}</textarea>
+    {% if field_errors.description %}
+      <div class="invalid-feedback" id="description-error">{{ field_errors.description }}</div>
+    {% endif %}
   </div>
   <button class="btn btn-dark">Save</button>
   <a class="btn btn-outline-dark" href="{{ url_for(destination) }}">Cancel</a>
