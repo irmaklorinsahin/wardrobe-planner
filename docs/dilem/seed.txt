@@ -1,0 +1,67 @@
+Dropping old tables ...
+Creating tables:
+  schema/00_functions.sql
+  schema/01_users.sql
+  schema/02_user_profiles.sql
+  schema/03_categories.sql
+  schema/04_occasions.sql
+  schema/05_clothing_items.sql
+  schema/06_outfits.sql
+  schema/07_outfit_items.sql
+  schema/08_wardrobe_plans.sql
+  schema/09_wear_logs.sql
+  schema/10_item_usage_logs.sql
+Loading sample data:
+  seed/01_users.sql
+  seed/02_user_profiles.sql
+  seed/03_categories.sql
+  seed/04_occasions.sql
+  seed/05_clothing_items.sql
+  seed/06_outfits.sql
+  seed/07_outfit_items.sql
+  seed/08_wardrobe_plans.sql
+  seed/09_wear_logs.sql
+  seed/10_item_usage_logs.sql
+
+Row counts:
+  categories         12
+  clothing_items     15
+  item_usage_logs    38
+  occasions          13
+  outfit_items       17
+  outfits            6
+  user_profiles      6
+  users              6
+  wardrobe_plans     8
+  wear_logs          13
+
+Database ready.
+Phase 1 insert:
+  users.seed_users                     users 44, user_profiles 44  (52 ms)
+  occasions.seed_occasions             occasions 27  (1 ms)
+  items.seed_items                     clothing_items 960  (219 ms)
+  items.seed_demo_photos               clothing_items photos 15  (10 ms)
+  outfits.seed_outfits                 outfits 275, outfit_items 1095  (31 ms)
+  plans.seed_plans                     wardrobe_plans 600  (14 ms)
+  occasions.seed_wear_logs             wear_logs 1487  (52 ms)
+  plans.seed_usage_logs                item_usage_logs 5963  (118 ms)
+Phase 2 drafts and favourites:
+  outfits.set_drafts_and_favourites    drafts 2, favourites 68  (4 ms)
+Phase 3 archive and deactivate:
+  items.archive_items                  clothing_items 27  (2 ms)
+  outfits.archive_outfits              archived 13  (1 ms)
+  occasions.deactivate_occasions       occasions 1  (0 ms)
+
+  table                rows  M2 plan
+  categories             12       12
+  clothing_items        975     1000
+  item_usage_logs      6001     6000
+  occasions              40       40
+  outfit_items         1112     1200
+  outfits               281      300
+  user_profiles          50       50
+  users                  50       50
+  wardrobe_plans        600      600
+  wear_logs            1500     1500
+
+Sample data ready.

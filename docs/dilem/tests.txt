@@ -1,0 +1,94 @@
+Dropping old tables ...
+Creating tables:
+  schema/00_functions.sql
+  schema/01_users.sql
+  schema/02_user_profiles.sql
+  schema/03_categories.sql
+  schema/04_occasions.sql
+  schema/05_clothing_items.sql
+  schema/06_outfits.sql
+  schema/07_outfit_items.sql
+  schema/08_wardrobe_plans.sql
+  schema/09_wear_logs.sql
+  schema/10_item_usage_logs.sql
+Loading sample data:
+  seed/01_users.sql
+  seed/02_user_profiles.sql
+  seed/03_categories.sql
+  seed/04_occasions.sql
+  seed/05_clothing_items.sql
+  seed/06_outfits.sql
+  seed/07_outfit_items.sql
+  seed/08_wardrobe_plans.sql
+  seed/09_wear_logs.sql
+  seed/10_item_usage_logs.sql
+
+Row counts:
+  categories         12
+  clothing_items     15
+  item_usage_logs    38
+  occasions          13
+  outfit_items       17
+  outfits            6
+  user_profiles      6
+  users              6
+  wardrobe_plans     8
+  wear_logs          13
+
+Database ready.
+test_occasion_analysis_matches_own_wear_counts (test_analytics_postgres.AnalyticsPostgresTest.test_occasion_analysis_matches_own_wear_counts) ... ok
+test_pages_work_without_reading_demo_sql (test_analytics_postgres.AnalyticsPostgresTest.test_pages_work_without_reading_demo_sql) ... ok
+test_wear_history_and_monthly_summary_match_own_rows (test_analytics_postgres.AnalyticsPostgresTest.test_wear_history_and_monthly_summary_match_own_rows) ... ok
+test_ahead_of_istanbul (test_wear_integration_postgres.WearIntegrationTest.test_ahead_of_istanbul) ... ok
+test_calendar (test_wear_integration_postgres.WearIntegrationTest.test_calendar) ... ok
+test_concurrent_shared_item (test_wear_integration_postgres.WearIntegrationTest.test_concurrent_shared_item) ... ok
+test_dates_and_real_t2 (test_wear_integration_postgres.WearIntegrationTest.test_dates_and_real_t2) ... ok
+test_notes_and_cascade (test_wear_integration_postgres.WearIntegrationTest.test_notes_and_cascade) ... ok
+test_permissions_and_outfit_state (test_wear_integration_postgres.WearIntegrationTest.test_permissions_and_outfit_state) ... ok
+test_rollback_after_real_writer (test_wear_integration_postgres.WearIntegrationTest.test_rollback_after_real_writer) ... ok
+test_snapshot_usage_and_conflicts (test_wear_integration_postgres.WearIntegrationTest.test_snapshot_usage_and_conflicts) ... ok
+Dropping old tables ...
+Creating tables:
+  schema/00_functions.sql
+  schema/01_users.sql
+  schema/02_user_profiles.sql
+  schema/03_categories.sql
+  schema/04_occasions.sql
+  schema/05_clothing_items.sql
+  schema/06_outfits.sql
+  schema/07_outfit_items.sql
+  schema/08_wardrobe_plans.sql
+  schema/09_wear_logs.sql
+  schema/10_item_usage_logs.sql
+Loading sample data:
+  seed/01_users.sql
+  seed/02_user_profiles.sql
+  seed/03_categories.sql
+  seed/04_occasions.sql
+  seed/05_clothing_items.sql
+  seed/06_outfits.sql
+  seed/07_outfit_items.sql
+  seed/08_wardrobe_plans.sql
+  seed/09_wear_logs.sql
+  seed/10_item_usage_logs.sql
+
+Row counts:
+  categories         12
+  clothing_items     15
+  item_usage_logs    38
+  occasions          13
+  outfit_items       17
+  outfits            6
+  user_profiles      6
+  users              6
+  wardrobe_plans     8
+  wear_logs          13
+
+Database ready.
+test_user_today_ahead_of_istanbul_is_accepted (test_wear_postgres.WearPostgresTest.test_user_today_ahead_of_istanbul_is_accepted) ... ok
+test_wp409_returns_conflict_and_rolls_back_wear_and_usage (test_wear_postgres.WearPostgresTest.test_wp409_returns_conflict_and_rolls_back_wear_and_usage) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 2.212s
+
+OK
