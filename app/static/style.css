@@ -73,6 +73,10 @@ h2.h5::after, h2.h6::after, h3.h5::after, h3.h6::after { content: none; }
 .nav-tabs .nav-link:hover { background: var(--gp-blush); border-color: var(--gp-pink); }
 .nav-tabs .nav-link.active { background: var(--gp-pink); border-color: var(--gp-pink); color: #fff; }
 
+/* wide tables (e.g. the month calendar): the themes set overflow: hidden for the rounded
+   corners, which also blocked sideways scrolling on phones. auto keeps the corners and scrolls. */
+.table-responsive { overflow-x: auto; }
+
 /* phones: menu links side by side instead of one long column */
 @media (max-width: 767.98px) {
   .navbar .container { flex-wrap: wrap; justify-content: center; gap: .5rem; }
